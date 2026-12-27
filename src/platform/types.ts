@@ -14,6 +14,9 @@ export interface PlatformBridge {
   setVolume(percent: number): Promise<VolumeInfo>;
   stepVolume(delta: number): Promise<VolumeInfo>;
   toggleMute(): Promise<VolumeInfo>;
+  getSpotifyAppVolume(): number | null;
+  setSpotifyAppVolume(percent: number): Promise<number | null>;
+  stepSpotifyAppVolume(delta: number): Promise<number | null>;
   mediaPlayPause(): Promise<void>;
   mediaNext(): Promise<void>;
   mediaPrevious(): Promise<void>;

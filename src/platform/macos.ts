@@ -24,6 +24,7 @@ export class MacOSPlatformBridge implements PlatformBridge {
     updatedAt: Date.now(),
   };
   private volume: VolumeInfo = { volume: 50, muted: false };
+  private spotifyAppVolume: number | null = null;
   private media: MediaTrack = {
     isPlaying: false,
     title: '',
@@ -32,6 +33,7 @@ export class MacOSPlatformBridge implements PlatformBridge {
     source: 'none',
     positionMs: 0,
     durationMs: 0,
+    spotifyVolume: 80,
     updatedAt: Date.now(),
   };
   private lastArtworkUrl = '';
@@ -94,18 +96,21 @@ export class MacOSPlatformBridge implements PlatformBridge {
           set tDur to duration of current track
           set tPos to (player position * 1000) as integer
           set tState to player state as string
-          return tState & "|||" & tName & "|||" & tArtist & "|||" & tAlbum & "|||" & tArt & "|||" & tPos & "|||" & tDur
+          set tVol to sound volume as integer
+          return tState & "|||" & tName & "|||" & tArtist & "|||" & tAlbum & "|||" & tArt & "|||" & tPos & "|||" & tDur & "|||" & tVol
         end tell
       end if
       return ""
     `);
 
     if (spotOut) {
-      const [state, title, artist, album, artUrl, posMs, durMs] = spotOut.split('|||');
+      const [state, title, artist, album, artUrl, posMs, durMs, spotVol] = spotOut.split('|||');
       if (artUrl && artUrl !== this.lastArtworkUrl) {
         this.lastArtworkUrl = artUrl;
         this.cachedArtworkDataUrl = await this.fetchImageAsDataUrl(artUrl);
       }
+      const sv = Number(spotVol);
+      if (Number.isFinite(sv)) this.spotifyAppVolume = Math.max(0, Math.min(100, sv));
       this.media = {
         isPlaying: state === 'playing',
         title: title || '',
@@ -117,7 +122,7 @@ export class MacOSPlatformBridge implements PlatformBridge {
         durationMs: Number(durMs) || 0,
         artworkDataUrl: this.cachedArtworkDataUrl,
         artworkHash: `${title}|${artist}|${album}`,
-        volume: this.volume.volume,
+        spotifyVolume: this.spotifyAppVolume ?? 80,
         updatedAt: now,
       };
     }
@@ -163,6 +168,22 @@ export class MacOSPlatformBridge implements PlatformBridge {
     this.volume = { ...this.volume, muted: next };
     await runAppleScript(`set volume output muted ${next ? 'true' : 'false'}`);
     return this.volume;
+  }
+
+  public getSpotifyAppVolume(): number | null {
+    return this.spotifyAppVolume;
+  }
+
+  public async setSpotifyAppVolume(percent: number): Promise<number | null> {
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    this.spotifyAppVolume = clamped;
+    await runAppleScript(`if application "Spotify" is running then tell application "Spotify" to set sound volume to ${clamped}`);
+    return clamped;
+  }
+
+  public async stepSpotifyAppVolume(delta: number): Promise<number | null> {
+    const cur = this.spotifyAppVolume ?? 80;
+    return this.setSpotifyAppVolume(cur + delta);
   }
 
   public async mediaPlayPause(): Promise<void> {

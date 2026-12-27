@@ -21,6 +21,7 @@ export class TelemetryService {
     gpuHistory: new Array(HISTORY_LEN).fill(0),
     volume: 50,
     muted: false,
+    spotifyAppVolume: null,
     uptimeSec: os.uptime(),
     updatedAt: Date.now(),
   };
@@ -93,6 +94,7 @@ export class TelemetryService {
         gpuHistory,
         volume: vol.volume,
         muted: vol.muted,
+        spotifyAppVolume: this.platform.getSpotifyAppVolume(),
         uptimeSec: Math.floor(os.uptime()),
         updatedAt: Date.now(),
       };
@@ -107,6 +109,7 @@ export class TelemetryService {
       ...this.snapshot,
       volume: vol.volume,
       muted: vol.muted,
+      spotifyAppVolume: this.platform.getSpotifyAppVolume(),
     };
   }
 }

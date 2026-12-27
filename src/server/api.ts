@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { WebSocketServer, WebSocket } from 'ws';
 import type { OpenLoupeApp } from '../core/app.js';
-import type { HardwareEvent, PageId } from '../types.js';
+import type { HardwareEvent, KeySlotConfig, PageId } from '../types.js';
 import { mountMcpEndpoint } from './mcp.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +24,7 @@ export function createStudioServer(app: OpenLoupeApp): {
   // Mount Streamable HTTP MCP Server at /mcp
   mountMcpEndpoint(expressApp, app);
 
-  // ---- REST API ----
+  // ---- Core State & Frame ----
   expressApp.get('/api/state', (_req, res) => {
     res.json(app.getSnapshot());
   });
@@ -37,6 +37,64 @@ export function createStudioServer(app: OpenLoupeApp): {
     res.send(buf);
   });
 
+  // ---- Layout Editor API (Studio + MCP stdio) ----
+  expressApp.get('/api/layout', (_req, res) => {
+    res.json({
+      activePage: app.getSnapshot().activePage,
+      pages: app.configStore.get().pages,
+    });
+  });
+
+  expressApp.post('/api/layout/pages', (req, res) => {
+    const { id, name, ledColor, dial2Mode, keys } = req.body ?? {};
+    if (!id || !name) {
+      res.status(400).json({ error: 'id and name required' });
+      return;
+    }
+    const page = app.upsertPage({
+      id: String(id).toLowerCase().replace(/[^a-z0-9-_]/g, '-'),
+      name: String(name),
+      ledColor,
+      dial2Mode,
+      keys,
+    });
+    res.json({ ok: true, page });
+  });
+
+  expressApp.delete('/api/layout/pages/:pageId', (req, res) => {
+    const ok = app.removePage(req.params.pageId);
+    res.json({ ok });
+  });
+
+  expressApp.put('/api/layout/pages/:pageId/keys/:slot', (req, res) => {
+    const slot = Number(req.params.slot);
+    const key = req.body as KeySlotConfig;
+    const updated = app.setKeySlot(req.params.pageId, slot, key);
+    if (!updated) {
+      res.status(404).json({ error: 'Page or slot not found' });
+      return;
+    }
+    res.json({ ok: true, page: updated });
+  });
+
+  expressApp.delete('/api/layout/pages/:pageId/keys/:slot', (req, res) => {
+    const slot = Number(req.params.slot);
+    const updated = app.setKeySlot(req.params.pageId, slot, { kind: 'empty' });
+    res.json({ ok: Boolean(updated), page: updated });
+  });
+
+  expressApp.post('/api/layout/pages/:pageId/swap', (req, res) => {
+    const { fromSlot, toSlot } = req.body ?? {};
+    const updated = app.swapKeySlots(req.params.pageId, Number(fromSlot), Number(toSlot));
+    res.json({ ok: Boolean(updated), page: updated });
+  });
+
+  expressApp.post('/api/layout/reset', (_req, res) => {
+    const pages = app.resetPages();
+    res.json({ ok: true, pages });
+  });
+
+  // ---- Navigation, Brightness, LED, Audio ----
   expressApp.post('/api/page', async (req, res) => {
     const page = req.body?.page as PageId;
     await app.setPage(page);
@@ -82,12 +140,56 @@ export function createStudioServer(app: OpenLoupeApp): {
     res.json({ ok: true, ...app.platform.getVolume() });
   });
 
+  expressApp.post('/api/spotify/volume', async (req, res) => {
+    const { volume, delta } = req.body ?? {};
+    if (typeof delta === 'number') {
+      const out = await app.spotify.stepSpotifyVolume(delta);
+      app.emitState();
+      res.json({ ok: true, spotifyVolume: out });
+      return;
+    }
+    if (typeof volume === 'number') {
+      const out = await app.spotify.setSpotifyVolume(volume);
+      app.emitState();
+      res.json({ ok: true, spotifyVolume: out });
+      return;
+    }
+    res.json({ ok: true, spotifyVolume: app.spotify.getTrack().spotifyVolume });
+  });
+
+  expressApp.get('/api/spotify/devices', async (_req, res) => {
+    const devices = await app.spotify.refreshDevices();
+    app.renderNow();
+    app.emitState();
+    res.json({ ok: true, devices });
+  });
+
+  expressApp.post('/api/spotify/transfer', async (req, res) => {
+    const { deviceId, query } = req.body ?? {};
+    const devices = await app.spotify.refreshDevices();
+    let targetId = deviceId as string | undefined;
+    if (!targetId && query) {
+      const q = String(query).toLowerCase();
+      targetId = devices.find((d) => d.id === query || d.name.toLowerCase().includes(q))?.id;
+    }
+    if (!targetId) {
+      res.status(404).json({ ok: false, error: 'Spotify device not found', devices });
+      return;
+    }
+    const ok = await app.spotify.transferPlayback(targetId);
+    app.renderNow();
+    app.emitState();
+    res.json({ ok, deviceId: targetId, devices: app.spotify.getDevices() });
+  });
+
   expressApp.post('/api/media/:action', async (req, res) => {
     const action = req.params.action;
     if (action === 'playpause') await app.spotify.playPause();
     else if (action === 'next') await app.spotify.next();
     else if (action === 'prev') await app.spotify.previous();
     else if (action === 'like') await app.spotify.toggleLike();
+    else if (action === 'shuffle') await app.spotify.toggleShuffle();
+    else if (action === 'repeat') await app.spotify.cycleRepeat();
     app.renderNow();
     app.emitState();
     res.json({ ok: true });
@@ -111,9 +213,10 @@ export function createStudioServer(app: OpenLoupeApp): {
     }
     try {
       await app.spotify.handleOAuthCallback(code);
+      app.renderNow();
       app.emitState();
       res.send(
-        `<html><body style="background:#0b1020;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh"><div><h2 style="color:#1DB954">Spotify Connected to OpenLoupe!</h2><p>You can close this tab and return to Studio.</p><script>setTimeout(()=>window.close(),1200)</script></div></body></html>`
+        `<html><body style="background:#0b1020;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh"><div><h2 style="color:#1DB954">Spotify Connected to OpenLoupe!</h2><p>Your Sonos &amp; Spotify Connect devices are now live on your Loupedeck.</p><script>setTimeout(()=>window.close(),1200)</script></div></body></html>`
       );
     } catch (err: any) {
       res.status(500).send(`Spotify OAuth error: ${err?.message}`);
@@ -122,11 +225,12 @@ export function createStudioServer(app: OpenLoupeApp): {
 
   expressApp.post('/api/spotify/disconnect', (_req, res) => {
     app.spotify.disconnectSpotify();
+    app.renderNow();
     app.emitState();
     res.json({ ok: true });
   });
 
-  // Agents REST / Webhook API
+  // ---- Agents REST / Webhook API ----
   expressApp.get('/api/agents', (_req, res) => {
     res.json({
       agents: app.agents.getAgents(),
@@ -166,7 +270,6 @@ export function createStudioServer(app: OpenLoupeApp): {
       description: body.description || 'Tap Approve or Reject on your Loupedeck.',
       timeoutSec: body.timeoutSec ?? 120,
     });
-    // Allow non-blocking mode for Studio simulation button
     if (body.async === true) {
       res.json({ ok: true, request });
       return;
@@ -195,7 +298,7 @@ export function createStudioServer(app: OpenLoupeApp): {
       title: title || 'OpenLoupe',
       subtitle,
       accentColor: accentColor || '#8B5CF6',
-      durationMs: 2400,
+      durationMs: 2200,
     });
     res.json({ ok: true });
   });
@@ -238,9 +341,11 @@ export function createStudioServer(app: OpenLoupeApp): {
         const msg = JSON.parse(raw.toString());
         if (msg.type === 'virtual-event' && msg.event) {
           app.driver.injectVirtualEvent(msg.event as HardwareEvent);
+        } else if (msg.type === 'press-slot' && typeof msg.slot === 'number') {
+          void app.handleKeySlotPress(msg.slot);
         }
       } catch {
-        // ignore malformed client messages
+        // ignore malformed messages
       }
     });
   });

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { ConfigStore } from '../config/store.js';
 import type { PlatformBridge } from '../platform/types.js';
-import type { MediaTrack } from '../types.js';
+import type { MediaTrack, SpotifyDevice } from '../types.js';
 
 const SPOTIFY_SCOPES = [
   'user-read-currently-playing',
@@ -13,8 +13,10 @@ const SPOTIFY_SCOPES = [
 
 export class SpotifyMediaService {
   private pollTimer: NodeJS.Timeout | null = null;
+  private devicePollTick = 0;
   private pkceVerifier: string | null = null;
   private spotifyTrack: MediaTrack | null = null;
+  private devices: SpotifyDevice[] = [];
   private lastArtworkUrl = '';
   private cachedSpotifyArt: string | undefined;
   private currentTrackId: string | null = null;
@@ -28,8 +30,13 @@ export class SpotifyMediaService {
   public start(): void {
     this.pollTimer = setInterval(() => {
       void this.pollSpotifyApi();
+      this.devicePollTick++;
+      if (this.devicePollTick % 4 === 0) {
+        void this.refreshDevices();
+      }
     }, 2500);
     void this.pollSpotifyApi();
+    void this.refreshDevices();
   }
 
   public stop(): void {
@@ -40,8 +47,7 @@ export class SpotifyMediaService {
   }
 
   public isSpotifyConnected(): boolean {
-    const tokens = this.configStore.get().spotifyTokens;
-    return Boolean(tokens?.accessToken);
+    return Boolean(this.configStore.get().spotifyTokens?.accessToken);
   }
 
   public getRedirectUri(): string {
@@ -100,11 +106,12 @@ export class SpotifyMediaService {
         expiresAt: Date.now() + (json.expires_in ?? 3600) * 1000 - 30_000,
       },
     });
-    await this.pollSpotifyApi();
+    await Promise.all([this.pollSpotifyApi(), this.refreshDevices()]);
   }
 
   public disconnectSpotify(): void {
     this.spotifyTrack = null;
+    this.devices = [];
     this.configStore.update({ spotifyTokens: undefined });
   }
 
@@ -144,6 +151,62 @@ export class SpotifyMediaService {
     }
   }
 
+  public async refreshDevices(): Promise<SpotifyDevice[]> {
+    const token = await this.getValidToken();
+    if (!token) return this.devices;
+    try {
+      const res = await fetch('https://api.spotify.com/v1/me/player/devices', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return this.devices;
+      const json = (await res.json()) as any;
+      const list = Array.isArray(json.devices) ? json.devices : [];
+      this.devices = list
+        .filter((d: any) => d && d.id)
+        .map((d: any) => ({
+          id: String(d.id),
+          name: String(d.name || 'Speaker'),
+          type: String(d.type || 'Speaker'),
+          isActive: Boolean(d.is_active),
+          volumePercent: typeof d.volume_percent === 'number' ? d.volume_percent : null,
+          supportsVolume: d.supports_volume !== false,
+        }));
+    } catch {
+      // keep cached device list
+    }
+    return this.devices;
+  }
+
+  public getDevices(): SpotifyDevice[] {
+    return this.devices;
+  }
+
+  public async transferPlayback(deviceId: string): Promise<boolean> {
+    const token = await this.getValidToken();
+    if (!token) return false;
+    try {
+      const res = await fetch('https://api.spotify.com/v1/me/player', {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ device_ids: [deviceId], play: true }),
+      });
+      if (res.ok || res.status === 204) {
+        this.devices = this.devices.map((d) => ({ ...d, isActive: d.id === deviceId }));
+        setTimeout(() => {
+          void this.pollSpotifyApi();
+          void this.refreshDevices();
+        }, 450);
+        return true;
+      }
+    } catch {
+      // ignore
+    }
+    return false;
+  }
+
   private async pollSpotifyApi(): Promise<void> {
     const token = await this.getValidToken();
     if (!token) return;
@@ -173,6 +236,11 @@ export class SpotifyMediaService {
         ? item.artists.map((a: any) => a.name).join(', ')
         : '';
 
+      const devVol =
+        typeof data.device?.volume_percent === 'number'
+          ? data.device.volume_percent
+          : this.platform.getSpotifyAppVolume() ?? 80;
+
       this.spotifyTrack = {
         isPlaying: Boolean(data.is_playing),
         title: item.name || '',
@@ -180,16 +248,20 @@ export class SpotifyMediaService {
         album: item.album?.name || '',
         source: 'spotify-api',
         sourceApp: data.device?.name || 'Spotify',
+        deviceName: data.device?.name || undefined,
+        deviceId: data.device?.id || undefined,
         positionMs: Number(data.progress_ms) || 0,
         durationMs: Number(item.duration_ms) || 0,
         artworkDataUrl: this.cachedSpotifyArt,
         artworkHash: item.id || `${item.name}|${artists}`,
         shuffle: Boolean(data.shuffle_state),
-        volume: typeof data.device?.volume_percent === 'number' ? data.device.volume_percent : undefined,
+        repeatState: data.repeat_state || 'off',
+        spotifyVolume: devVol,
+        isLiked: this.spotifyTrack?.artworkHash === (item.id || `${item.name}|${artists}`) ? this.spotifyTrack?.isLiked : undefined,
         updatedAt: Date.now(),
       };
     } catch {
-      // keep existing state on transient network error
+      // keep cached track
     }
   }
 
@@ -205,12 +277,18 @@ export class SpotifyMediaService {
     }
   }
 
-  /** Returns the richest available live MediaTrack (Spotify API if active, else OS SMTC / AppleScript) */
   public getTrack(): MediaTrack {
     const base = this.spotifyTrack ?? this.platform.getMedia();
-    if (!base.title) return base;
+    const spotVol =
+      this.spotifyTrack?.spotifyVolume ??
+      this.platform.getSpotifyAppVolume() ??
+      base.spotifyVolume ??
+      80;
 
-    // Smooth real-time position interpolation between polls
+    if (!base.title) {
+      return { ...base, spotifyVolume: spotVol };
+    }
+
     const elapsed = base.isPlaying ? Math.max(0, Date.now() - base.updatedAt) : 0;
     const positionMs =
       base.durationMs > 0
@@ -220,7 +298,41 @@ export class SpotifyMediaService {
     return {
       ...base,
       positionMs,
+      spotifyVolume: spotVol,
     };
+  }
+
+  public async setSpotifyVolume(percent: number): Promise<number> {
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    const token = await this.getValidToken();
+    const activeDev = this.devices.find((d) => d.isActive);
+
+    // If Spotify Web API is active (especially on Sonos / remote speaker!), control via Spotify API
+    if (token && this.spotifyTrack && (!activeDev || activeDev.supportsVolume)) {
+      try {
+        const res = await fetch(
+          `https://api.spotify.com/v1/me/player/volume?volume_percent=${clamped}`,
+          { method: 'PUT', headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (res.ok || res.status === 204) {
+          this.spotifyTrack.spotifyVolume = clamped;
+          if (activeDev) activeDev.volumePercent = clamped;
+          return clamped;
+        }
+      } catch {
+        // fall through to local app mixer
+      }
+    }
+
+    // Local Windows Spotify.exe per-app audio session OR macOS Spotify sound volume
+    const appVol = await this.platform.setSpotifyAppVolume(clamped);
+    if (this.spotifyTrack) this.spotifyTrack.spotifyVolume = appVol ?? clamped;
+    return appVol ?? clamped;
+  }
+
+  public async stepSpotifyVolume(delta: number): Promise<number> {
+    const cur = this.getTrack().spotifyVolume ?? 80;
+    return this.setSpotifyVolume(cur + delta);
   }
 
   public async playPause(): Promise<void> {
@@ -268,6 +380,51 @@ export class SpotifyMediaService {
       }
     }
     await this.platform.mediaPrevious();
+  }
+
+  public async seekRelative(deltaSec: number): Promise<void> {
+    const token = await this.getValidToken();
+    if (!token || !this.spotifyTrack) return;
+    const cur = this.getTrack().positionMs;
+    const nextMs = Math.max(0, Math.min(this.spotifyTrack.durationMs || cur + 15000, cur + deltaSec * 1000));
+    await fetch(`https://api.spotify.com/v1/me/player/seek?position_ms=${Math.round(nextMs)}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    this.spotifyTrack.positionMs = nextMs;
+    this.spotifyTrack.updatedAt = Date.now();
+  }
+
+  public async toggleShuffle(): Promise<boolean | null> {
+    const token = await this.getValidToken();
+    if (!token || !this.spotifyTrack) return null;
+    const next = !this.spotifyTrack.shuffle;
+    const res = await fetch(`https://api.spotify.com/v1/me/player/shuffle?state=${next}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok || res.status === 204) {
+      this.spotifyTrack.shuffle = next;
+      return next;
+    }
+    return null;
+  }
+
+  public async cycleRepeat(): Promise<'off' | 'context' | 'track' | null> {
+    const token = await this.getValidToken();
+    if (!token || !this.spotifyTrack) return null;
+    const order: Array<'off' | 'context' | 'track'> = ['off', 'context', 'track'];
+    const cur = this.spotifyTrack.repeatState || 'off';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    const res = await fetch(`https://api.spotify.com/v1/me/player/repeat?state=${next}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok || res.status === 204) {
+      this.spotifyTrack.repeatState = next;
+      return next;
+    }
+    return null;
   }
 
   public async toggleLike(): Promise<boolean | null> {

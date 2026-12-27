@@ -16,14 +16,20 @@ async function resetStaleSerialSession(): Promise<void> {
     );
     if (!match) return;
     const sp = new SerialPort({ path: match.path, baudRate: 256000 });
-    await new Promise<void>((res, rej) => {
-      sp.once('open', () => res());
-      sp.once('error', rej);
-    });
+    await Promise.race([
+      new Promise<void>((res, rej) => {
+        sp.once('open', () => res());
+        sp.once('error', rej);
+      }),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error('open timeout')), 2000)),
+    ]);
     sp.write(WS_CLOSE_FRAME);
-    await new Promise((r) => setTimeout(r, 120));
-    await new Promise<void>((res) => sp.close(() => res()));
-    await new Promise((r) => setTimeout(r, 120));
+    await new Promise((r) => setTimeout(r, 140));
+    await Promise.race([
+      new Promise<void>((res) => sp.close(() => res())),
+      new Promise<void>((r) => setTimeout(r, 1000)),
+    ]);
+    await new Promise((r) => setTimeout(r, 140));
   } catch {
     // Ignore if port cannot be pre-reset; discovery will handle errors
   }
@@ -204,9 +210,17 @@ export class LoupedeckDriver extends EventEmitter {
         this.emitEvent({ type: 'touchend', x: t.x, y: t.y });
       });
 
-      await dev.connect();
+      await Promise.race([
+        dev.connect(),
+        new Promise<never>((_, rej) =>
+          setTimeout(() => rej(new Error('Loupedeck connect timed out')), 4000)
+        ),
+      ]);
     } catch (err: any) {
-      this.device = null;
+      if (this.device) {
+        try { await this.device.close(); } catch {}
+        this.device = null;
+      }
       if (!this.discoveryTimer) {
         console.log(
           `[hardware] No physical Loupedeck ready yet (${err?.message ?? err}). Running in Virtual Deck mode & retrying every 3s...`

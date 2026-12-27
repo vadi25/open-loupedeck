@@ -23,12 +23,100 @@ async function callDaemon(path: string, method = 'GET', body?: unknown): Promise
 
 const server = new McpServer({
   name: 'open-loupedeck',
-  version: '0.1.0',
+  version: '0.2.0',
 });
 
 server.tool(
+  'deck_list_layout',
+  'List all 5x3 Loupedeck pages and their 15 tactile key slots (0-14).',
+  {},
+  async () => {
+    const out = await callDaemon('/api/layout');
+    return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }] };
+  }
+);
+
+server.tool(
+  'deck_set_key',
+  'Add or modify any tactile key slot (0-14) on a Loupedeck 5x3 page.',
+  {
+    pageId: z.string(),
+    slot: z.number().int().min(0).max(14),
+    kind: z.string(),
+    label: z.string().optional(),
+    subtitle: z.string().optional(),
+    icon: z.string().optional(),
+    color: z.string().optional(),
+    params: z.record(z.any()).optional(),
+  },
+  async (args) => {
+    const { pageId, slot, ...key } = args;
+    const out = await callDaemon(
+      `/api/layout/pages/${encodeURIComponent(pageId)}/keys/${slot}`,
+      'PUT',
+      key
+    );
+    return { content: [{ type: 'text', text: JSON.stringify(out) }] };
+  }
+);
+
+server.tool(
+  'deck_remove_key',
+  'Clear a key slot (0-14) on a Loupedeck page.',
+  { pageId: z.string(), slot: z.number().int().min(0).max(14) },
+  async (args) => {
+    const out = await callDaemon(
+      `/api/layout/pages/${encodeURIComponent(args.pageId)}/keys/${args.slot}`,
+      'DELETE'
+    );
+    return { content: [{ type: 'text', text: JSON.stringify(out) }] };
+  }
+);
+
+server.tool(
+  'deck_add_page',
+  'Create or update a custom 5x3 Loupedeck page.',
+  {
+    id: z.string(),
+    name: z.string(),
+    ledColor: z.string().optional(),
+    dial2Mode: z.enum(['brightness', 'spotify-volume']).optional(),
+  },
+  async (args) => {
+    const out = await callDaemon('/api/layout/pages', 'POST', args);
+    return { content: [{ type: 'text', text: JSON.stringify(out) }] };
+  }
+);
+
+server.tool(
+  'deck_remove_page',
+  'Delete a custom 5x3 Loupedeck page.',
+  { pageId: z.string() },
+  async (args) => {
+    const out = await callDaemon(`/api/layout/pages/${encodeURIComponent(args.pageId)}`, 'DELETE');
+    return { content: [{ type: 'text', text: JSON.stringify(out) }] };
+  }
+);
+
+server.tool(
+  'deck_spotify_devices',
+  'List Spotify Connect speakers (Sonos, PC, MacBook) or transfer playback to one.',
+  { transferToDeviceNameOrId: z.string().optional() },
+  async (args) => {
+    if (args.transferToDeviceNameOrId) {
+      const out = await callDaemon('/api/spotify/transfer', 'POST', {
+        query: args.transferToDeviceNameOrId,
+      });
+      return { content: [{ type: 'text', text: JSON.stringify(out) }] };
+    }
+    const out = await callDaemon('/api/spotify/devices');
+    return { content: [{ type: 'text', text: JSON.stringify(out) }] };
+  }
+);
+
+server.tool(
   'deck_update_agent',
-  'Push or update a live AI agent status card on the physical Loupedeck screen.',
+  'Push or update a live AI agent status key on the physical Loupedeck.',
   {
     id: z.string(),
     name: z.string().optional(),
@@ -47,7 +135,7 @@ server.tool(
 
 server.tool(
   'deck_request_approval',
-  'Show an interactive Approve/Reject prompt on the physical Loupedeck glass with haptics and wait for user tap.',
+  'Show an interactive Approve/Reject prompt on the physical Loupedeck and wait for user tap.',
   {
     agentId: z.string(),
     agentName: z.string(),
@@ -63,7 +151,7 @@ server.tool(
 
 server.tool(
   'deck_render_card',
-  'Render a custom status/notification card onto the Loupedeck touchscreen.',
+  'Display a custom status card on the Loupedeck.',
   {
     title: z.string(),
     subtitle: z.string().optional(),
@@ -96,11 +184,7 @@ server.tool(
 server.tool(
   'deck_set_page',
   'Switch the active Loupedeck page or button LED color.',
-  {
-    page: z.enum(['home', 'spotify', 'agents', 'telemetry']).optional(),
-    buttonId: z.string().optional(),
-    buttonColor: z.string().optional(),
-  },
+  { page: z.string().optional(), buttonId: z.string().optional(), buttonColor: z.string().optional() },
   async (args) => {
     if (args.page) await callDaemon('/api/page', 'POST', { page: args.page });
     if (args.buttonId && args.buttonColor) {
@@ -112,7 +196,7 @@ server.tool(
 
 server.tool(
   'deck_get_state',
-  'Read the current Loupedeck state (hardware, Spotify track, active window, telemetry, agents).',
+  'Read the current Loupedeck state.',
   {},
   async () => {
     const out = await callDaemon('/api/state');

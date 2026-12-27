@@ -143,6 +143,107 @@ public static class OpenLoupeWin32 {
         } catch {}
     }
 
+    // Core Audio Session Manager COM Interop for Per-App Volume (Spotify.exe)
+    [Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAudioSessionManager2 {
+        int NotImpl1();
+        int NotImpl2();
+        [PreserveSig]
+        int GetSessionEnumerator(out IAudioSessionEnumerator SessionEnum);
+    }
+
+    [Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAudioSessionEnumerator {
+        [PreserveSig]
+        int GetCount(out int SessionCount);
+        [PreserveSig]
+        int GetSession(int SessionCount, out IAudioSessionControl2 Session);
+    }
+
+    [Guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAudioSessionControl2 {
+        int NotImpl0();
+        int NotImpl1();
+        int NotImpl2();
+        int NotImpl3();
+        int NotImpl4();
+        int NotImpl5();
+        int NotImpl6();
+        int NotImpl7();
+        int NotImpl8();
+        [PreserveSig]
+        int GetSessionIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string pRetVal);
+        [PreserveSig]
+        int GetSessionInstanceIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string pRetVal);
+        [PreserveSig]
+        int GetProcessId(out uint pRetVal);
+    }
+
+    [Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface ISimpleAudioVolume {
+        [PreserveSig]
+        int SetMasterVolume(float fLevel, ref Guid EventContext);
+        [PreserveSig]
+        int GetMasterVolume(out float pfLevel);
+        [PreserveSig]
+        int SetMute([MarshalAs(UnmanagedType.Bool)] bool bMute, ref Guid EventContext);
+        [PreserveSig]
+        int GetMute(out bool pbMute);
+    }
+
+    private static ISimpleAudioVolume FindAppAudioVolume(string procMatch) {
+        try {
+            var enumerator = (IMMDeviceEnumerator)(new MMDeviceEnumeratorComObject());
+            IMMDevice device;
+            enumerator.GetDefaultAudioEndpoint(0, 1, out device);
+            Guid iid = typeof(IAudioSessionManager2).GUID;
+            object o;
+            device.Activate(ref iid, 23, IntPtr.Zero, out o);
+            var mgr = (IAudioSessionManager2)o;
+            IAudioSessionEnumerator sessionEnum;
+            mgr.GetSessionEnumerator(out sessionEnum);
+            int count;
+            sessionEnum.GetCount(out count);
+            string target = procMatch.ToLowerInvariant();
+            for (int i = 0; i < count; i++) {
+                IAudioSessionControl2 ctl;
+                sessionEnum.GetSession(i, out ctl);
+                if (ctl == null) continue;
+                uint pid;
+                ctl.GetProcessId(out pid);
+                if (pid == 0) continue;
+                try {
+                    string pname = Process.GetProcessById((int)pid).ProcessName.ToLowerInvariant();
+                    if (pname.Contains(target)) {
+                        return (ISimpleAudioVolume)ctl;
+                    }
+                } catch {}
+            }
+        } catch {}
+        return null;
+    }
+
+    public static int GetAppVolumePercent(string procMatch) {
+        try {
+            var vol = FindAppAudioVolume(procMatch);
+            if (vol == null) return -1;
+            float scalar;
+            vol.GetMasterVolume(out scalar);
+            return (int)Math.Round(scalar * 100.0f);
+        } catch { return -1; }
+    }
+
+    public static int SetAppVolumePercent(string procMatch, int percent) {
+        try {
+            int clamped = Math.Max(0, Math.Min(100, percent));
+            var vol = FindAppAudioVolume(procMatch);
+            if (vol == null) return -1;
+            Guid g = Guid.Empty;
+            vol.SetMasterVolume(clamped / 100.0f, ref g);
+            return clamped;
+        } catch { return -1; }
+    }
+
     public static bool ToggleMute() {
         try {
             var ep = GetEndpointVolume();
@@ -281,6 +382,7 @@ function Emit-State() {
     $win = [OpenLoupeWin32]::GetActiveWindowInfo()
     $vol = [OpenLoupeWin32]::GetVolumePercent()
     $muted = [OpenLoupeWin32]::GetMuted()
+    $spotVol = [OpenLoupeWin32]::GetAppVolumePercent("spotify")
     $media = Read-SmtcState
     $payload = @{
         type = "state"
@@ -291,6 +393,7 @@ function Emit-State() {
         }
         volume = $vol
         muted = $muted
+        spotifyAppVolume = $spotVol
         media = $media
     }
     [Console]::Out.WriteLine(($payload | ConvertTo-Json -Compress -Depth 4))
@@ -337,6 +440,10 @@ while ($true) {
         $val = [int]($cmd.Substring(7))
         [OpenLoupeWin32]::SetVolumePercent($val)
         Emit-State
+    } elseif ($cmd.StartsWith("setspotvol:")) {
+        $val = [int]($cmd.Substring(11))
+        $null = [OpenLoupeWin32]::SetAppVolumePercent("spotify", $val)
+        Emit-State
     } elseif ($cmd -eq "togglemute") {
         $null = [OpenLoupeWin32]::ToggleMute()
         Emit-State
@@ -361,6 +468,7 @@ export class WindowsPlatformBridge implements PlatformBridge {
     updatedAt: Date.now(),
   };
   private volume: VolumeInfo = { volume: 50, muted: false };
+  private spotifyAppVolume: number | null = null;
   private media: MediaTrack = {
     isPlaying: false,
     title: '',
@@ -369,6 +477,7 @@ export class WindowsPlatformBridge implements PlatformBridge {
     source: 'none',
     positionMs: 0,
     durationMs: 0,
+    spotifyVolume: 80,
     updatedAt: Date.now(),
   };
   private cachedArtworkKey = '';
@@ -431,6 +540,9 @@ export class WindowsPlatformBridge implements PlatformBridge {
         muted: Boolean(msg.muted),
       };
     }
+    if (typeof msg.spotifyAppVolume === 'number' && msg.spotifyAppVolume >= 0) {
+      this.spotifyAppVolume = Math.max(0, Math.min(100, msg.spotifyAppVolume));
+    }
     if (msg.media) {
       if (msg.media.hasMedia) {
         if (msg.media.artworkKey && msg.media.artworkKey !== this.cachedArtworkKey) {
@@ -450,7 +562,7 @@ export class WindowsPlatformBridge implements PlatformBridge {
           durationMs: Number(msg.media.durationMs) || 0,
           artworkDataUrl: this.cachedArtworkDataUrl,
           artworkHash: this.cachedArtworkKey,
-          volume: this.volume.volume,
+          spotifyVolume: this.spotifyAppVolume ?? this.volume.volume,
           updatedAt: now,
         };
       } else {
@@ -462,6 +574,7 @@ export class WindowsPlatformBridge implements PlatformBridge {
           source: 'none',
           positionMs: 0,
           durationMs: 0,
+          spotifyVolume: this.spotifyAppVolume ?? this.volume.volume,
           updatedAt: now,
         };
       }
@@ -501,6 +614,22 @@ export class WindowsPlatformBridge implements PlatformBridge {
     this.volume = { ...this.volume, muted: !this.volume.muted };
     this.sendCmd('togglemute');
     return this.volume;
+  }
+
+  public getSpotifyAppVolume(): number | null {
+    return this.spotifyAppVolume;
+  }
+
+  public async setSpotifyAppVolume(percent: number): Promise<number | null> {
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    this.spotifyAppVolume = clamped;
+    this.sendCmd(`setspotvol:${clamped}`);
+    return clamped;
+  }
+
+  public async stepSpotifyAppVolume(delta: number): Promise<number | null> {
+    const cur = this.spotifyAppVolume ?? 80;
+    return this.setSpotifyAppVolume(cur + delta);
   }
 
   public async mediaPlayPause(): Promise<void> {

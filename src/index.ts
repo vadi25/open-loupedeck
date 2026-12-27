@@ -11,8 +11,8 @@ async function main() {
   const app = new OpenLoupeApp(PORT);
   const studio = createStudioServer(app);
 
-  await app.start();
   await studio.start();
+  await app.start();
 
   const shutdown = async () => {
     console.log('\n[open-loupedeck] Shutting down cleanly...');
