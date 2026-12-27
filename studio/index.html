@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenLoupe Studio — Loupedeck Mission Control</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>OpenLoupe</h1>
+      <span class="tag">Open-Source Deck Studio</span>
+    </div>
+    <div class="header-meta">
+      <span id="device-badge" class="pill pill-muted">Connecting...</span>
+      <span id="active-window-badge" class="pill pill-dark">Window: —</span>
+      <span id="ws-badge" class="pill pill-muted">WS: ...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- VIRTUAL HARDWARE BEZEL -->
+    <section class="deck-stage card">
+      <div class="stage-header">
+        <div>
+          <h2>Live Hardware Mirror</h2>
+          <p class="sub">Click glass to tap • Drag left/right to swipe pages • Scroll wheel over dials</p>
+        </div>
+        <div class="page-pills">
+          <button class="page-btn" data-page="home">Home</button>
+          <button class="page-btn" data-page="spotify">Spotify</button>
+          <button class="page-btn" data-page="agents">Agents</button>
+          <button class="page-btn" data-page="telemetry">System</button>
+        </div>
+      </div>
+
+      <div class="hardware-chassis">
+        <!-- Left column: 2 rotary dials + button 0 -->
+        <div class="side-col left-col">
+          <div class="dial-unit" data-dial="knobTL" title="Scroll to adjust Volume, click center to Mute">
+            <div class="dial-ring">
+              <button class="dial-step" data-dial="knobTL" data-delta="-1">−</button>
+              <button class="dial-press" data-btn="knobTL">VOL</button>
+              <button class="dial-step" data-dial="knobTL" data-delta="1">+</button>
+            </div>
+            <span class="dial-label">Dial 1 · Volume</span>
+          </div>
+
+          <div class="dial-unit" data-dial="knobCL" title="Scroll to adjust Brightness, click center for Play/Pause">
+            <div class="dial-ring">
+              <button class="dial-step" data-dial="knobCL" data-delta="-1">−</button>
+              <button class="dial-press" data-btn="knobCL">BRT</button>
+              <button class="dial-step" data-dial="knobCL" data-delta="1">+</button>
+            </div>
+            <span class="dial-label">Dial 2 · Bright</span>
+          </div>
+
+          <button class="rgb-btn round-btn" id="led-btn-0" data-btn="0" title="Physical Button 0 (Home)">○</button>
+        </div>
+
+        <!-- Center glass touchscreen -->
+        <div class="glass-bezel">
+          <img id="deck-screen" width="480" height="270" alt="Loupedeck Live Screen" draggable="false" />
+        </div>
+
+        <!-- Right column: 3 physical RGB buttons -->
+        <div class="side-col right-col">
+          <button class="rgb-btn" id="led-btn-1" data-btn="1" title="Physical Button 1 (Spotify)">1</button>
+          <button class="rgb-btn" id="led-btn-2" data-btn="2" title="Physical Button 2 (Agents)">2</button>
+          <button class="rgb-btn" id="led-btn-3" data-btn="3" title="Physical Button 3 (System)">3</button>
+        </div>
+      </div>
+
+      <div class="quick-controls">
+        <label class="slider-wrap">
+          <span>Brightness <strong id="bright-val">85%</strong></span>
+          <input type="range" id="bright-slider" min="10" max="100" value="85" />
+        </label>
+        <label class="slider-wrap">
+          <span>Volume <strong id="vol-val">50%</strong></span>
+          <input type="range" id="vol-slider" min="0" max="100" value="50" />
+        </label>
+        <label class="toggle-wrap">
+          <input type="checkbox" id="haptics-toggle" checked />
+          <span>Haptics</span>
+        </label>
+        <label class="toggle-wrap">
+          <input type="checkbox" id="autoswitch-toggle" checked />
+          <span>Auto-Switch</span>
+        </label>
+        <button id="test-buzz-btn" class="btn btn-secondary">Test Haptic</button>
+      </div>
+    </section>
+
+    <!-- PANELS GRID -->
+    <div class="panels-grid">
+      <!-- AI AGENT MISSION CONTROL -->
+      <section class="card">
+        <div class="card-head">
+          <h3>AI Agent Mission Control</h3>
+          <div class="btn-row">
+            <button id="sim-agents-btn" class="btn btn-primary btn-sm">Simulate Agents</button>
+            <button id="sim-approval-btn" class="btn btn-amber btn-sm">Trigger Approval</button>
+            <button id="clear-agents-btn" class="btn btn-secondary btn-sm">Clear Done</button>
+          </div>
+        </div>
+        <div id="approval-banner" class="approval-banner hidden"></div>
+        <div id="agents-list" class="agents-list"></div>
+
+        <details class="mcp-box" open>
+          <summary>Connect AI Agents via MCP or Webhook</summary>
+          <p class="sub">Drop this into Claude Code, Antigravity, Cursor, or Codex MCP settings:</p>
+          <pre id="mcp-snippet"></pre>
+          <p class="sub">Or push any script/agent status with curl:</p>
+          <pre id="curl-snippet"></pre>
+        </details>
+      </section>
+
+      <!-- SPOTIFY & MEDIA -->
+      <section class="card">
+        <div class="card-head">
+          <h3>Spotify &amp; Real-Time Album Art</h3>
+          <span id="spotify-mode-badge" class="pill pill-muted">OS Media</span>
+        </div>
+
+        <div class="media-preview">
+          <div class="media-art-wrap">
+            <img id="media-art" class="hidden" alt="Album cover" />
+            <div id="media-art-placeholder">♪</div>
+          </div>
+          <div class="media-info">
+            <div id="media-title" class="media-title">Nothing Playing</div>
+            <div id="media-artist" class="media-artist">Play a song on Spotify — album art renders automatically via OS media session!</div>
+            <div id="media-album" class="media-album"></div>
+            <div class="btn-row" style="margin-top: 10px;">
+              <button class="btn btn-secondary btn-sm" data-media="prev">⏮ Prev</button>
+              <button class="btn btn-green btn-sm" data-media="playpause">▶ / ❚❚</button>
+              <button class="btn btn-secondary btn-sm" data-media="next">⏭ Next</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="mcp-box">
+          <summary>Optional: Link Spotify Web API (PKCE OAuth for Like &amp; Connect)</summary>
+          <p class="sub">
+            Zero-config OS media works automatically. Add a Spotify App Client ID (Redirect URI:
+            <code id="spotify-redirect">http://127.0.0.1:3030/api/spotify/callback</code>) to unlock Like Track &amp; cross-device Spotify Connect.
+          </p>
+          <div class="inline-form">
+            <input type="text" id="spotify-client-id" placeholder="Spotify Client ID" />
+            <button id="spotify-connect-btn" class="btn btn-green btn-sm">Connect Spotify</button>
+            <button id="spotify-disconnect-btn" class="btn btn-secondary btn-sm hidden">Disconnect</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- CONTEXT AUTO-SWITCH RULES -->
+      <section class="card">
+        <div class="card-head">
+          <h3>Context Auto-Switch Rules</h3>
+          <span class="sub">Switches Loupedeck page by foreground app</span>
+        </div>
+        <div id="rules-list" class="rules-list"></div>
+        <form id="add-rule-form" class="inline-form" style="margin-top: 10px;">
+          <input type="text" id="rule-pattern" placeholder="App regex (e.g. figma|chrome)" required />
+          <select id="rule-page">
+            <option value="home">Home</option>
+            <option value="spotify">Spotify</option>
+            <option value="agents">Agents</option>
+            <option value="telemetry">Telemetry</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Add Rule</button>
+        </form>
+      </section>
+
+      <!-- TELEMETRY OVERVIEW -->
+      <section class="card">
+        <div class="card-head">
+          <h3>Live System Telemetry</h3>
+          <span id="platform-badge" class="pill pill-dark">—</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-tile">
+            <span class="metric-label">CPU</span>
+            <strong id="m-cpu" class="metric-value cyan">0%</strong>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">RAM</span>
+            <strong id="m-ram" class="metric-value purple">0%</strong>
+            <span id="m-ram-sub" class="metric-sub">—</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">GPU</span>
+            <strong id="m-gpu" class="metric-value green">—</strong>
+            <span id="m-gpu-sub" class="metric-sub">—</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

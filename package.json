@@ -1,0 +1,47 @@
+{
+  "name": "open-loupedeck",
+  "version": "0.1.0",
+  "description": "Open-source cross-platform software for Loupedeck Live / Live S / CT with AI Agent Mission Control, MCP Server, Real-Time Spotify Album Art, System Telemetry, and Live Web Studio.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "open-loupedeck": "dist/index.js",
+    "open-loupedeck-mcp": "dist/mcp-stdio.js"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "mcp": "tsx src/mcp-stdio.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test:hw": "tsx src/hardware/test-device.ts"
+  },
+  "keywords": [
+    "loupedeck",
+    "loupedeck-live",
+    "loupedeck-live-s",
+    "mcp",
+    "ai-agents",
+    "spotify",
+    "stream-controller",
+    "open-source"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@napi-rs/canvas": "^0.1.70",
+    "express": "^5.1.0",
+    "loupedeck": "^7.2.1",
+    "serialport": "^13.0.0",
+    "systeminformation": "^5.25.11",
+    "ws": "^8.18.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.0",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  }
+}
