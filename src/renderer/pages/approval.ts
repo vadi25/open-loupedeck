@@ -5,6 +5,8 @@ import {
   CANVAS_W,
   SAFE_W,
   SAFE_X,
+  drawCheckIcon,
+  drawCrossIcon,
   fillRoundedRect,
   hexWithAlpha,
   strokeRoundedRect,
@@ -78,11 +80,12 @@ export function renderApprovalTakeover(
   const rejX = SAFE_X + 14;
   fillRoundedRect(ctx, rejX, btnY, btnW, btnH, 12, 'rgba(239, 68, 68, 0.22)');
   strokeRoundedRect(ctx, rejX, btnY, btnW, btnH, 12, '#EF4444', 2);
+  drawCrossIcon(ctx, rejX + btnW / 2 - 48, btnY + btnH / 2, 18, '#FCA5A5');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#FCA5A5';
-  ctx.font = 'bold 20px "Segoe UI", sans-serif';
-  ctx.fillText('✕  REJECT', rejX + btnW / 2, btnY + btnH / 2);
+  ctx.font = 'bold 19px "Segoe UI", sans-serif';
+  ctx.fillText('REJECT', rejX + btnW / 2 + 12, btnY + btnH / 2);
   zones.push({
     id: 'approval-reject',
     x: rejX,
@@ -97,9 +100,10 @@ export function renderApprovalTakeover(
   const appX = rejX + btnW + gap;
   fillRoundedRect(ctx, appX, btnY, btnW, btnH, 12, '#10B981');
   strokeRoundedRect(ctx, appX, btnY, btnW, btnH, 12, '#6EE7B7', 2);
+  drawCheckIcon(ctx, appX + btnW / 2 - 54, btnY + btnH / 2, 20, '#022C22');
   ctx.fillStyle = '#022C22';
-  ctx.font = 'bold 20px "Segoe UI", sans-serif';
-  ctx.fillText('✓  APPROVE', appX + btnW / 2, btnY + btnH / 2);
+  ctx.font = 'bold 19px "Segoe UI", sans-serif';
+  ctx.fillText('APPROVE', appX + btnW / 2 + 12, btnY + btnH / 2);
   zones.push({
     id: 'approval-approve',
     x: appX,

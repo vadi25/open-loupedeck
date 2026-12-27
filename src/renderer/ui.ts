@@ -177,6 +177,142 @@ export function hexWithAlpha(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/** Crisp vector media & UI icons (zero font glyph dependency on Windows/macOS) */
+export function drawPlayIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(cx - size * 0.38, cy - size * 0.5);
+  ctx.lineTo(cx + size * 0.52, cy);
+  ctx.lineTo(cx - size * 0.38, cy + size * 0.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawPauseIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+  ctx.save();
+  ctx.fillStyle = color;
+  const bw = size * 0.28;
+  const bh = size * 0.9;
+  const gap = size * 0.18;
+  fillRoundedRect(ctx, cx - gap / 2 - bw, cy - bh / 2, bw, bh, 1.5, color);
+  fillRoundedRect(ctx, cx + gap / 2, cy - bh / 2, bw, bh, 1.5, color);
+  ctx.restore();
+}
+
+export function drawSkipIcon(
+  ctx: SKRSContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  dir: 'prev' | 'next',
+  color: string
+): void {
+  ctx.save();
+  ctx.fillStyle = color;
+  const s = dir === 'next' ? 1 : -1;
+  // Triangle
+  ctx.beginPath();
+  ctx.moveTo(cx - s * size * 0.42, cy - size * 0.44);
+  ctx.lineTo(cx + s * size * 0.24, cy);
+  ctx.lineTo(cx - s * size * 0.42, cy + size * 0.44);
+  ctx.closePath();
+  ctx.fill();
+  // End bar
+  const barW = size * 0.18;
+  const barH = size * 0.84;
+  const barX = dir === 'next' ? cx + size * 0.26 : cx - size * 0.26 - barW;
+  fillRoundedRect(ctx, barX, cy - barH / 2, barW, barH, 1, color);
+  ctx.restore();
+}
+
+export function drawMusicNoteIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = Math.max(2, size * 0.11);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const r = size * 0.16;
+  // Two stems + beam
+  const x1 = cx - size * 0.2;
+  const x2 = cx + size * 0.24;
+  const yTop1 = cy - size * 0.26;
+  const yTop2 = cy - size * 0.36;
+  const yBot1 = cy + size * 0.28;
+  const yBot2 = cy + size * 0.18;
+  ctx.beginPath();
+  ctx.moveTo(x1, yBot1);
+  ctx.lineTo(x1, yTop1);
+  ctx.lineTo(x2, yTop2);
+  ctx.lineTo(x2, yBot2);
+  ctx.stroke();
+  // Note heads
+  ctx.beginPath();
+  ctx.ellipse(x1 - r * 0.55, yBot1, r, r * 0.76, -0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(x2 - r * 0.55, yBot2, r, r * 0.76, -0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawHeartIcon(
+  ctx: SKRSContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  filled: boolean,
+  color: string
+): void {
+  ctx.save();
+  const s = size * 0.48;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.8);
+  ctx.bezierCurveTo(cx - s * 1.3, cy + s * 0.1, cx - s * 1.1, cy - s * 0.95, cx, cy - s * 0.3);
+  ctx.bezierCurveTo(cx + s * 1.1, cy - s * 0.95, cx + s * 1.3, cy + s * 0.1, cx, cy + s * 0.8);
+  ctx.closePath();
+  if (filled) {
+    ctx.fillStyle = color;
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawCheckIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - size * 0.42, cy);
+  ctx.lineTo(cx - size * 0.1, cy + size * 0.34);
+  ctx.lineTo(cx + size * 0.46, cy - size * 0.34);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawCrossIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  const r = size * 0.34;
+  ctx.beginPath();
+  ctx.moveTo(cx - r, cy - r);
+  ctx.lineTo(cx + r, cy + r);
+  ctx.moveTo(cx + r, cy - r);
+  ctx.lineTo(cx - r, cy + r);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawTopBar(
   ctx: SKRSContext2D,
   activePage: PageId,

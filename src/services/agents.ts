@@ -53,9 +53,18 @@ export class AgentManager extends EventEmitter {
           (p) => spec.match.test(p.name) || spec.match.test(p.command || '')
         );
         if (hit) {
+          // Skip adding a duplicate process card if a live MCP/API agent with matching name already exists
+          const hasLiveDuplicate = Array.from(this.agents.values()).some(
+            (a) =>
+              a.source !== 'process' &&
+              (a.name.toLowerCase() === spec.name.toLowerCase() || a.provider === spec.provider)
+          );
+          if (hasLiveDuplicate) {
+            this.agents.delete(spec.id);
+            continue;
+          }
           detectedIds.add(spec.id);
           const existing = this.agents.get(spec.id);
-          // Don't overwrite rich MCP/API state if an agent with this ID reported directly recently
           if (existing && existing.source !== 'process' && now - existing.updatedAt < 60_000) {
             continue;
           }

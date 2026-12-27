@@ -7,6 +7,10 @@ import {
   SAFE_W,
   SAFE_X,
   STATUS_COLORS,
+  drawMusicNoteIcon,
+  drawPauseIcon,
+  drawPlayIcon,
+  drawSkipIcon,
   drawSparkline,
   drawTopBar,
   fillRoundedRect,
@@ -88,11 +92,7 @@ export function renderHomePage(
     ctx.restore();
   } else {
     fillRoundedRect(ctx, artX, artY, artS, artS, 8, 'rgba(29, 185, 84, 0.16)');
-    ctx.fillStyle = '#1DB954';
-    ctx.font = 'bold 28px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('♪', artX + artS / 2, artY + artS / 2);
+    drawMusicNoteIcon(ctx, artX + artS / 2, artY + artS / 2, 34, '#1DB954');
   }
 
   // Tap artwork area -> full-bleed Spotify page
@@ -115,7 +115,7 @@ export function renderHomePage(
   ctx.fillStyle = state.media.isPlaying ? '#1DB954' : '#94A3B8';
   ctx.font = 'bold 10px "Segoe UI", sans-serif';
   ctx.fillText(
-    state.media.title ? (state.media.isPlaying ? '● NOW PLAYING' : '❚❚ PAUSED') : 'SPOTIFY / MEDIA',
+    state.media.title ? (state.media.isPlaying ? 'NOW PLAYING' : 'PAUSED') : 'SPOTIFY / MEDIA',
     textX,
     artY + 2
   );
@@ -159,10 +159,10 @@ export function renderHomePage(
   const btnY = mY + 108;
   const btnH = 30;
   const btnW = (mW - 36) / 3;
-  const transport = [
-    { label: '⏮', action: 'media-prev' },
-    { label: state.media.isPlaying ? '❚❚' : '▶', action: 'media-playpause', primary: true },
-    { label: '⏭', action: 'media-next' },
+  const transport: Array<{ icon: 'prev' | 'playpause' | 'next'; action: string; primary?: boolean }> = [
+    { icon: 'prev', action: 'media-prev' },
+    { icon: 'playpause', action: 'media-playpause', primary: true },
+    { icon: 'next', action: 'media-next' },
   ];
   transport.forEach((b, i) => {
     const bx = mX + 12 + i * (btnW + 6);
@@ -175,11 +175,13 @@ export function renderHomePage(
       7,
       b.primary ? '#1DB954' : 'rgba(255,255,255,0.12)'
     );
-    ctx.fillStyle = b.primary ? '#052E16' : '#F8FAFC';
-    ctx.font = 'bold 14px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(b.label, bx + btnW / 2, btnY + btnH / 2);
+    const col = b.primary ? '#052E16' : '#F8FAFC';
+    const cx = bx + btnW / 2;
+    const cy = btnY + btnH / 2;
+    if (b.icon === 'prev') drawSkipIcon(ctx, cx, cy, 13, 'prev', col);
+    else if (b.icon === 'next') drawSkipIcon(ctx, cx, cy, 13, 'next', col);
+    else if (state.media.isPlaying) drawPauseIcon(ctx, cx, cy, 13, col);
+    else drawPlayIcon(ctx, cx, cy, 13, col);
     zones.push({
       id: `home-${b.action}`,
       x: bx,

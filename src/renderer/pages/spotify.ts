@@ -6,6 +6,11 @@ import {
   CANVAS_W,
   SAFE_W,
   SAFE_X,
+  drawHeartIcon,
+  drawMusicNoteIcon,
+  drawPauseIcon,
+  drawPlayIcon,
+  drawSkipIcon,
   drawTopBar,
   fillRoundedRect,
   formatMs,
@@ -68,11 +73,7 @@ export function renderSpotifyPage(
   } else {
     fillRoundedRect(ctx, coverX, coverY, coverSize, coverSize, 14, 'rgba(29, 185, 84, 0.14)');
     strokeRoundedRect(ctx, coverX, coverY, coverSize, coverSize, 14, 'rgba(29, 185, 84, 0.4)', 1.5);
-    ctx.fillStyle = '#1DB954';
-    ctx.font = 'bold 64px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('♪', coverX + coverSize / 2, coverY + coverSize / 2);
+    drawMusicNoteIcon(ctx, coverX + coverSize / 2, coverY + coverSize / 2, 74, '#1DB954');
   }
 
   // Tapping the album cover toggles play/pause!
@@ -163,13 +164,13 @@ export function renderSpotifyPage(
   // Tactile Transport Buttons row
   const ctrlY = coverY + 144;
   const ctrlH = 44;
-  const buttons: Array<{ label: string; action: string; primary?: boolean; active?: boolean }> = [
-    { label: '⏮', action: 'media-prev' },
-    { label: state.media.isPlaying ? '❚❚' : '▶', action: 'media-playpause', primary: true },
-    { label: '⏭', action: 'media-next' },
+  const buttons: Array<{ icon: 'prev' | 'playpause' | 'next' | 'like'; action: string; primary?: boolean; active?: boolean }> = [
+    { icon: 'prev', action: 'media-prev' },
+    { icon: 'playpause', action: 'media-playpause', primary: true },
+    { icon: 'next', action: 'media-next' },
   ];
   if (state.spotifyConnected) {
-    buttons.push({ label: state.media.isLiked ? '♥' : '♡', action: 'media-like', active: state.media.isLiked });
+    buttons.push({ icon: 'like', action: 'media-like', active: state.media.isLiked });
   }
 
   const gap = 8;
@@ -189,11 +190,14 @@ export function renderSpotifyPage(
         ? 'rgba(29, 185, 84, 0.35)'
         : 'rgba(255,255,255,0.14)'
     );
-    ctx.fillStyle = b.primary ? '#052E16' : b.active ? '#4ADE80' : '#FFFFFF';
-    ctx.font = 'bold 18px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(b.label, bx + btnW / 2, ctrlY + ctrlH / 2);
+    const col = b.primary ? '#052E16' : b.active ? '#4ADE80' : '#FFFFFF';
+    const cx = bx + btnW / 2;
+    const cy = ctrlY + ctrlH / 2;
+    if (b.icon === 'prev') drawSkipIcon(ctx, cx, cy, 17, 'prev', col);
+    else if (b.icon === 'next') drawSkipIcon(ctx, cx, cy, 17, 'next', col);
+    else if (b.icon === 'like') drawHeartIcon(ctx, cx, cy, 18, Boolean(b.active), col);
+    else if (state.media.isPlaying) drawPauseIcon(ctx, cx, cy, 17, col);
+    else drawPlayIcon(ctx, cx, cy, 17, col);
 
     zones.push({
       id: `spotify-${b.action}`,
