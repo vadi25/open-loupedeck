@@ -126,6 +126,20 @@ export class AgentManager extends EventEmitter {
 
     const prevStatus = existing?.status;
     this.agents.set(agent.id, agent);
+
+    // Evict any process-scanned duplicate with the same name/provider
+    if (agent.source !== 'process') {
+      for (const [otherId, other] of this.agents.entries()) {
+        if (
+          otherId !== agent.id &&
+          other.source === 'process' &&
+          (other.name.toLowerCase() === agent.name.toLowerCase() ||
+            (agent.provider && other.provider === agent.provider))
+        ) {
+          this.agents.delete(otherId);
+        }
+      }
+    }
     this.emit('change');
 
     if (agent.status === 'waiting' && prevStatus !== 'waiting') {

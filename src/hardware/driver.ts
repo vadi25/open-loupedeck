@@ -23,13 +23,17 @@ async function resetStaleSerialSession(): Promise<void> {
       }),
       new Promise<never>((_, rej) => setTimeout(() => rej(new Error('open timeout')), 2000)),
     ]);
-    sp.write(WS_CLOSE_FRAME);
-    await new Promise((r) => setTimeout(r, 140));
+    await new Promise<void>((res) => {
+      sp.write(WS_CLOSE_FRAME, () => {
+        sp.drain(() => res());
+      });
+    });
+    await new Promise((r) => setTimeout(r, 180));
     await Promise.race([
       new Promise<void>((res) => sp.close(() => res())),
       new Promise<void>((r) => setTimeout(r, 1000)),
     ]);
-    await new Promise((r) => setTimeout(r, 140));
+    await new Promise((r) => setTimeout(r, 350));
   } catch {
     // Ignore if port cannot be pre-reset; discovery will handle errors
   }
@@ -120,9 +124,10 @@ export class LoupedeckDriver extends EventEmitter {
   }
 
   private async tryDiscover(): Promise<void> {
+    if (this.device || this.isConnected) return;
     try {
       await resetStaleSerialSession();
-      const dev: any = await discover({ autoConnect: false, reconnectInterval: 3000 });
+      const dev: any = await discover({ autoConnect: false, reconnectInterval: 0 });
       this.device = dev;
 
       dev.on('connect', async (connInfo: { address?: string }) => {
@@ -167,12 +172,14 @@ export class LoupedeckDriver extends EventEmitter {
           console.log('[hardware] Disconnected:', err?.message ?? 'closed');
         }
         this.isConnected = false;
+        this.device = null;
         this.info = {
           ...this.info,
           connected: false,
           mode: 'virtual',
         };
         this.emitEvent({ type: 'disconnect' });
+        this.scheduleDiscovery();
       });
 
       dev.on('down', ({ id }: { id: string | number }) => {
