@@ -1,348 +1,545 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpenLoupe — 5×3 Tactile Grid UI Preview</title>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <style>
-    :root {
-      --bg: #070b14;
-      --card: #0f1626;
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --purple: #8b5cf6;
-      --green: #1db954;
-      --cyan: #38bdf8;
-      --amber: #f59e0b;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
-      background: radial-gradient(circle at 20% 0%, #151c36 0%, var(--bg) 60%);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 28px 20px 60px;
-      gap: 22px;
-    }
-    header {
-      text-align: center;
-      max-width: 820px;
-    }
-    h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 13px; margin: 0; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenLoupe — 5×3 Tactile Grid UI Preview</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      :root {
+        --bg: #070b14;
+        --card: #0f1626;
+        --border: rgba(148, 163, 184, 0.18);
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --purple: #8b5cf6;
+        --green: #1db954;
+        --cyan: #38bdf8;
+        --amber: #f59e0b;
+        --red: #ef4444;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+        background: radial-gradient(
+          circle at 20% 0%,
+          #151c36 0%,
+          var(--bg) 60%
+        );
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 28px 20px 60px;
+        gap: 22px;
+      }
+      header {
+        text-align: center;
+        max-width: 820px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+      }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .tab {
-      background: #131c31;
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 15px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      transition: all 0.15s ease;
-    }
-    .tab:hover { border-color: rgba(255,255,255,0.35); color: #fff; }
-    .tab.active { background: var(--purple); border-color: var(--purple); color: #fff; }
-    .tab[data-page="spotify"].active,
-    .tab[data-page="devices"].active { background: var(--green); border-color: var(--green); color: #052e16; }
-    .tab[data-page="telemetry"].active { background: #06b6d4; border-color: #06b6d4; color: #042f2e; }
-    .tab[data-page="approval"].active { background: var(--amber); border-color: var(--amber); color: #1c1003; }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .tab {
+        background: #131c31;
+        color: #cbd5e1;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 15px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.15s ease;
+      }
+      .tab:hover {
+        border-color: rgba(255, 255, 255, 0.35);
+        color: #fff;
+      }
+      .tab.active {
+        background: var(--purple);
+        border-color: var(--purple);
+        color: #fff;
+      }
+      .tab[data-page="spotify"].active,
+      .tab[data-page="devices"].active {
+        background: var(--green);
+        border-color: var(--green);
+        color: #052e16;
+      }
+      .tab[data-page="telemetry"].active {
+        background: #06b6d4;
+        border-color: #06b6d4;
+        color: #042f2e;
+      }
+      .tab[data-page="approval"].active {
+        background: var(--amber);
+        border-color: var(--amber);
+        color: #1c1003;
+      }
 
-    /* Realistic Loupedeck Live S Hardware Shell */
-    .chassis {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      background: linear-gradient(180deg, #212633 0%, #11151e 100%);
-      border: 2px solid #30394d;
-      border-radius: 34px;
-      padding: 28px 30px;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    }
+      /* Realistic Loupedeck Live S Hardware Shell */
+      .chassis {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        background: linear-gradient(180deg, #212633 0%, #11151e 100%);
+        border: 2px solid #30394d;
+        border-radius: 34px;
+        padding: 28px 30px;
+        box-shadow:
+          0 30px 70px rgba(0, 0, 0, 0.7),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
 
-    .side-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      height: 368px;
-      width: 92px;
-    }
+      .side-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        height: 368px;
+        width: 92px;
+      }
 
-    .dial {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    .dial-knob {
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 28%, #475269, #151a24 72%);
-      border: 4px solid #3b4559;
-      box-shadow: 0 10px 22px rgba(0,0,0,0.65), inset 0 2px 3px rgba(255,255,255,0.2);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 6px;
-    }
-    .dial-knob strong { font-size: 11px; color: #fff; line-height: 1.1; }
-    .dial-knob span { font-size: 9px; color: #94a3b8; margin-top: 2px; }
-    .dial-hint { font-size: 10px; color: #94a3b8; text-align: center; line-height: 1.25; }
-    .dial-hint b { color: #e2e8f0; }
+      .dial {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      .dial-knob {
+        width: 78px;
+        height: 78px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 28%, #475269, #151a24 72%);
+        border: 4px solid #3b4559;
+        box-shadow:
+          0 10px 22px rgba(0, 0, 0, 0.65),
+          inset 0 2px 3px rgba(255, 255, 255, 0.2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 6px;
+      }
+      .dial-knob strong {
+        font-size: 11px;
+        color: #fff;
+        line-height: 1.1;
+      }
+      .dial-knob span {
+        font-size: 9px;
+        color: #94a3b8;
+        margin-top: 2px;
+      }
+      .dial-hint {
+        font-size: 10px;
+        color: #94a3b8;
+        text-align: center;
+        line-height: 1.25;
+      }
+      .dial-hint b {
+        color: #e2e8f0;
+      }
 
-    .phys-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 13px;
-      border: 2px solid rgba(255,255,255,0.22);
-      color: #fff;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.08s ease;
-    }
-    .phys-btn:active { transform: scale(0.92); }
-    .phys-btn.round { border-radius: 50%; }
+      .phys-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 13px;
+        border: 2px solid rgba(255, 255, 255, 0.22);
+        color: #fff;
+        font-weight: 800;
+        font-size: 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.08s ease;
+      }
+      .phys-btn:active {
+        transform: scale(0.92);
+      }
+      .phys-btn.round {
+        border-radius: 50%;
+      }
 
-    /* Physical 5x3 Tactile Grid Overlay (exact 90x90 scaled 1.33x = 120x120px per key) */
-    .bezel {
-      background: #05070b;
-      padding: 10px;
-      border-radius: 18px;
-      border: 2px solid #2e374a;
-      box-shadow: inset 0 0 20px #000;
-    }
+      /* Physical 5x3 Tactile Grid Overlay (exact 90x90 scaled 1.33x = 120x120px per key) */
+      .bezel {
+        background: #05070b;
+        padding: 10px;
+        border-radius: 18px;
+        border: 2px solid #2e374a;
+        box-shadow: inset 0 0 20px #000;
+      }
 
-    .grid-5x3 {
-      display: grid;
-      grid-template-columns: repeat(5, 118px);
-      grid-template-rows: repeat(3, 118px);
-      gap: 5px; /* represents the real physical bezel dividers between the 15 tactile keys */
-      background: #000000;
-    }
+      .grid-5x3 {
+        display: grid;
+        grid-template-columns: repeat(5, 118px);
+        grid-template-rows: repeat(3, 118px);
+        gap: 5px; /* represents the real physical bezel dividers between the 15 tactile keys */
+        background: #000000;
+      }
 
-    .key {
-      position: relative;
-      width: 118px;
-      height: 118px;
-      border-radius: 12px;
-      background: #0f172a;
-      border: 1.5px solid rgba(255, 255, 255, 0.1);
-      padding: 9px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 5px;
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.08s ease, border-color 0.15s ease;
-      user-select: none;
-    }
-    .key:hover { border-color: rgba(255,255,255,0.38); }
-    .key:active { transform: scale(0.95); }
+      .key {
+        position: relative;
+        width: 118px;
+        height: 118px;
+        border-radius: 12px;
+        background: #0f172a;
+        border: 1.5px solid rgba(255, 255, 255, 0.1);
+        padding: 9px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 5px;
+        cursor: pointer;
+        overflow: hidden;
+        transition:
+          transform 0.08s ease,
+          border-color 0.15s ease;
+        user-select: none;
+      }
+      .key:hover {
+        border-color: rgba(255, 255, 255, 0.38);
+      }
+      .key:active {
+        transform: scale(0.95);
+      }
 
-    .key-icon { width: 28px; height: 28px; stroke-width: 2.2; flex-shrink: 0; }
-    .key-icon.lg { width: 34px; height: 34px; }
-    .key-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: #f8fafc;
-      line-height: 1.15;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .key-sub {
-      font-size: 10px;
-      color: #94a3b8;
-      line-height: 1.15;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .key-big {
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1;
-    }
-    .key-badge {
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 2px 6px;
-      border-radius: 999px;
-    }
-    .mini-bar {
-      width: 100%;
-      height: 5px;
-      border-radius: 3px;
-      background: rgba(255,255,255,0.14);
-      overflow: hidden;
-      margin-top: 2px;
-    }
-    .mini-bar > div { height: 100%; border-radius: 3px; }
+      .key-icon {
+        width: 28px;
+        height: 28px;
+        stroke-width: 2.2;
+        flex-shrink: 0;
+      }
+      .key-icon.lg {
+        width: 34px;
+        height: 34px;
+      }
+      .key-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #f8fafc;
+        line-height: 1.15;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .key-sub {
+        font-size: 10px;
+        color: #94a3b8;
+        line-height: 1.15;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .key-big {
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .key-badge {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 2px 6px;
+        border-radius: 999px;
+      }
+      .mini-bar {
+        width: 100%;
+        height: 5px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+        margin-top: 2px;
+      }
+      .mini-bar > div {
+        height: 100%;
+        border-radius: 3px;
+      }
 
-    /* Album Art Key */
-    .key-art {
-      padding: 0;
-      background: linear-gradient(135deg, #065f46, #1db954 45%, #0f172a);
-    }
-    .art-svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .art-label {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      background: linear-gradient(transparent, rgba(0,0,0,0.85));
-      font-size: 9px; font-weight: 700; color: #fff;
-      padding: 12px 6px 5px;
-      text-align: center;
-    }
+      /* Album Art Key */
+      .key-art {
+        padding: 0;
+        background: linear-gradient(135deg, #065f46, #1db954 45%, #0f172a);
+      }
+      .art-svg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .art-label {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+        font-size: 9px;
+        font-weight: 700;
+        color: #fff;
+        padding: 12px 6px 5px;
+        text-align: center;
+      }
 
-    /* Key color variants */
-    .k-green { background: linear-gradient(160deg, #16a34a, #15803d); border-color: #4ade80; }
-    .k-green .key-title, .k-green .key-icon { color: #022c22; }
-    .k-green-soft { background: rgba(29, 185, 84, 0.16); border-color: rgba(29, 185, 84, 0.55); }
-    .k-purple-soft { background: rgba(139, 92, 246, 0.16); border-color: rgba(139, 92, 246, 0.5); }
-    .k-cyan-soft { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); }
-    .k-amber-soft { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.55); }
-    .k-red { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; }
-    .k-emerald { background: #10b981; border-color: #6ee7b7; }
-    .k-emerald .key-title, .k-emerald .key-icon { color: #022c22; }
-    .k-dim { background: rgba(15, 23, 42, 0.55); border-color: rgba(255,255,255,0.06); }
+      /* Key color variants */
+      .k-green {
+        background: linear-gradient(160deg, #16a34a, #15803d);
+        border-color: #4ade80;
+      }
+      .k-green .key-title,
+      .k-green .key-icon {
+        color: #022c22;
+      }
+      .k-green-soft {
+        background: rgba(29, 185, 84, 0.16);
+        border-color: rgba(29, 185, 84, 0.55);
+      }
+      .k-purple-soft {
+        background: rgba(139, 92, 246, 0.16);
+        border-color: rgba(139, 92, 246, 0.5);
+      }
+      .k-cyan-soft {
+        background: rgba(56, 189, 248, 0.14);
+        border-color: rgba(56, 189, 248, 0.45);
+      }
+      .k-amber-soft {
+        background: rgba(245, 158, 11, 0.16);
+        border-color: rgba(245, 158, 11, 0.55);
+      }
+      .k-red {
+        background: rgba(239, 68, 68, 0.22);
+        border-color: #ef4444;
+      }
+      .k-emerald {
+        background: #10b981;
+        border-color: #6ee7b7;
+      }
+      .k-emerald .key-title,
+      .k-emerald .key-icon {
+        color: #022c22;
+      }
+      .k-dim {
+        background: rgba(15, 23, 42, 0.55);
+        border-color: rgba(255, 255, 255, 0.06);
+      }
 
-    .spark { width: 96px; height: 26px; display: block; }
+      .spark {
+        width: 96px;
+        height: 26px;
+        display: block;
+      }
 
-    .legend {
-      max-width: 900px;
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    .legend h3 { margin: 0 0 6px; font-size: 13px; color: #fff; }
-    .legend p { margin: 0; line-height: 1.5; color: var(--muted); }
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      background: #1e293b;
-      border: 1px solid var(--purple);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.2s ease;
-      pointer-events: none;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>OpenLoupe — 5×3 Tactile Grid Proposal</h1>
-    <p class="sub">Every single button fits 100% inside its own physical 90×90 key cell (zero text cut across dividers) · Lucide SVG icons · Click any key or tab to preview</p>
-  </header>
+      .legend {
+        max-width: 900px;
+        width: 100%;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+        font-size: 12px;
+        color: #cbd5e1;
+      }
+      .legend h3 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        color: #fff;
+      }
+      .legend p {
+        margin: 0;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        background: #1e293b;
+        border: 1px solid var(--purple);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.2s ease;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>OpenLoupe — 5×3 Tactile Grid Proposal</h1>
+      <p class="sub">
+        Every single button fits 100% inside its own physical 90×90 key cell
+        (zero text cut across dividers) · Lucide SVG icons · Click any key or
+        tab to preview
+      </p>
+    </header>
 
-  <nav class="tabs">
-    <button class="tab active" data-page="home"><i data-lucide="home" width="15" height="15"></i> Home</button>
-    <button class="tab" data-page="spotify"><i data-lucide="music" width="15" height="15"></i> Spotify</button>
-    <button class="tab" data-page="devices"><i data-lucide="speaker" width="15" height="15"></i> Spotify Devices (Sonos)</button>
-    <button class="tab" data-page="agents"><i data-lucide="bot" width="15" height="15"></i> AI Agents</button>
-    <button class="tab" data-page="telemetry"><i data-lucide="activity" width="15" height="15"></i> System &amp; Mixer</button>
-    <button class="tab" data-page="approval"><i data-lucide="shield-alert" width="15" height="15"></i> Agent Approval</button>
-  </nav>
+    <nav class="tabs">
+      <button class="tab active" data-page="home">
+        <i data-lucide="home" width="15" height="15"></i> Home
+      </button>
+      <button class="tab" data-page="spotify">
+        <i data-lucide="music" width="15" height="15"></i> Spotify
+      </button>
+      <button class="tab" data-page="devices">
+        <i data-lucide="speaker" width="15" height="15"></i> Spotify Devices
+        (Sonos)
+      </button>
+      <button class="tab" data-page="agents">
+        <i data-lucide="bot" width="15" height="15"></i> AI Agents
+      </button>
+      <button class="tab" data-page="telemetry">
+        <i data-lucide="activity" width="15" height="15"></i> System &amp; Mixer
+      </button>
+      <button class="tab" data-page="approval">
+        <i data-lucide="shield-alert" width="15" height="15"></i> Agent Approval
+      </button>
+    </nav>
 
-  <section class="chassis">
-    <!-- Left dials + Button 0 -->
-    <div class="side-col">
-      <div class="dial">
-        <div class="dial-knob">
-          <strong>MASTER VOL</strong>
-          <span>Press: Mute</span>
+    <section class="chassis">
+      <!-- Left dials + Button 0 -->
+      <div class="side-col">
+        <div class="dial">
+          <div class="dial-knob">
+            <strong>MASTER VOL</strong>
+            <span>Press: Mute</span>
+          </div>
+          <div class="dial-hint">
+            <b>Top Dial</b><br />Always Master Vol<br />+ Mute on all pages
+          </div>
         </div>
-        <div class="dial-hint"><b>Top Dial</b><br>Always Master Vol<br>+ Mute on all pages</div>
+
+        <div class="dial">
+          <div class="dial-knob" id="dial2-knob">
+            <strong id="dial2-title">BRIGHTNESS</strong>
+            <span id="dial2-press">Press: Play/Pause</span>
+          </div>
+          <div class="dial-hint" id="dial2-hint">
+            <b>Lower Dial</b><br />Spotify Vol on Music<br />Brightness
+            elsewhere
+          </div>
+        </div>
+
+        <button
+          class="phys-btn round"
+          id="btn-0"
+          onclick="setPage('home')"
+          style="background: #8b5cf6; box-shadow: 0 0 18px #8b5cf6aa"
+          title="Home"
+        >
+          ○
+        </button>
       </div>
 
-      <div class="dial">
-        <div class="dial-knob" id="dial2-knob">
-          <strong id="dial2-title">BRIGHTNESS</strong>
-          <span id="dial2-press">Press: Play/Pause</span>
-        </div>
-        <div class="dial-hint" id="dial2-hint"><b>Lower Dial</b><br>Spotify Vol on Music<br>Brightness elsewhere</div>
+      <!-- Center 5x3 Tactile Key Grid -->
+      <div class="bezel">
+        <div class="grid-5x3" id="grid"></div>
       </div>
 
-      <button class="phys-btn round" id="btn-0" onclick="setPage('home')" style="background:#8b5cf6;box-shadow:0 0 18px #8b5cf6aa" title="Home">○</button>
-    </div>
+      <!-- Right 3 physical RGB buttons -->
+      <div class="side-col" style="width: 64px; justify-content: space-around">
+        <button
+          class="phys-btn"
+          id="btn-1"
+          onclick="setPage('spotify')"
+          style="background: #1db954; box-shadow: 0 0 18px #1db95499"
+          title="Spotify"
+        >
+          1
+        </button>
+        <button
+          class="phys-btn"
+          id="btn-2"
+          onclick="setPage('agents')"
+          style="background: #a855f7; box-shadow: 0 0 18px #a855f799"
+          title="AI Agents"
+        >
+          2
+        </button>
+        <button
+          class="phys-btn"
+          id="btn-3"
+          onclick="setPage('telemetry')"
+          style="background: #06b6d4; box-shadow: 0 0 18px #06b6d499"
+          title="System"
+        >
+          3
+        </button>
+      </div>
+    </section>
 
-    <!-- Center 5x3 Tactile Key Grid -->
-    <div class="bezel">
-      <div class="grid-5x3" id="grid"></div>
-    </div>
+    <section class="legend">
+      <div>
+        <h3>1. Strict 5×3 Key Cells</h3>
+        <p>
+          The black gaps in the preview represent your Loupedeck Live S physical
+          grid lines. Each tile is a self-contained 90×90 key — zero text or
+          icons ever split across borders.
+        </p>
+      </div>
+      <div>
+        <h3>2. Spotify Devices (Sonos &amp; Connect)</h3>
+        <p>
+          Tap <b>Devices</b> on Home or Spotify to pick any Spotify Connect
+          speaker (Sonos Living, Bedroom, PC, MacBook, iPhone) and transfer
+          playback instantly.
+        </p>
+      </div>
+      <div>
+        <h3>3. Context Lower Dial</h3>
+        <p>
+          <b>Top Dial</b> = Master Volume + Mute on every page.
+          <b>Lower Dial</b> = <b>Spotify Volume</b> (Spotify Connect / Sonos
+          volume OR Windows Spotify.exe per-app mixer volume!) whenever you're
+          in Spotify or Devices.
+        </p>
+      </div>
+    </section>
 
-    <!-- Right 3 physical RGB buttons -->
-    <div class="side-col" style="width: 64px; justify-content: space-around;">
-      <button class="phys-btn" id="btn-1" onclick="setPage('spotify')" style="background:#1db954;box-shadow:0 0 18px #1db95499" title="Spotify">1</button>
-      <button class="phys-btn" id="btn-2" onclick="setPage('agents')" style="background:#a855f7;box-shadow:0 0 18px #a855f799" title="AI Agents">2</button>
-      <button class="phys-btn" id="btn-3" onclick="setPage('telemetry')" style="background:#06b6d4;box-shadow:0 0 18px #06b6d499" title="System">3</button>
-    </div>
-  </section>
+    <div class="toast" id="toast"></div>
 
-  <section class="legend">
-    <div>
-      <h3>1. Strict 5×3 Key Cells</h3>
-      <p>The black gaps in the preview represent your Loupedeck Live S physical grid lines. Each tile is a self-contained 90×90 key — zero text or icons ever split across borders.</p>
-    </div>
-    <div>
-      <h3>2. Spotify Devices (Sonos &amp; Connect)</h3>
-      <p>Tap <b>Devices</b> on Home or Spotify to pick any Spotify Connect speaker (Sonos Living, Bedroom, PC, MacBook, iPhone) and transfer playback instantly.</p>
-    </div>
-    <div>
-      <h3>3. Context Lower Dial</h3>
-      <p><b>Top Dial</b> = Master Volume + Mute on every page. <b>Lower Dial</b> = <b>Spotify Volume</b> (Spotify Connect / Sonos volume OR Windows Spotify.exe per-app mixer volume!) whenever you're in Spotify or Devices.</p>
-    </div>
-  </section>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const MOCK_ALBUM_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(`
+    <script>
+      const MOCK_ALBUM_SVG =
+        `data:image/svg+xml;utf8,` +
+        encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
         <defs>
           <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -358,328 +555,574 @@
       </svg>
     `);
 
-    let activeDevice = 'Sonos Living';
-    let isPlaying = true;
-    let isLiked = true;
-    let isShuffle = false;
-    let isMuted = false;
+      let activeDevice = "Sonos Living";
+      let isPlaying = true;
+      let isLiked = true;
+      let isShuffle = false;
+      let isMuted = false;
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => t.classList.remove('show'), 1800);
-    }
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(window._t);
+        window._t = setTimeout(() => t.classList.remove("show"), 1800);
+      }
 
-    function sparkSvg(color, pts) {
-      const path = pts.map((v, i) => `${i === 0 ? 'M' : 'L'} ${(i / (pts.length - 1)) * 96} ${24 - (v / 100) * 22}`).join(' ');
-      return `<svg class="spark" viewBox="0 0 96 26"><path d="${path}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-    }
+      function sparkSvg(color, pts) {
+        const path = pts
+          .map(
+            (v, i) =>
+              `${i === 0 ? "M" : "L"} ${(i / (pts.length - 1)) * 96} ${24 - (v / 100) * 22}`,
+          )
+          .join(" ");
+        return `<svg class="spark" viewBox="0 0 96 26"><path d="${path}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      }
 
-    const PAGES = {
-      home: () => [
-        // Row 1: Spotify Quick Row
-        {
-          cls: 'key-art',
-          html: `<img class="art-svg" src="${MOCK_ALBUM_SVG}"/><div class="art-label">OPEN SPOTIFY</div>`,
-          click: () => setPage('spotify'),
-        },
-        {
-          cls: 'k-green-soft',
-          html: `<span class="key-badge" style="background:rgba(29,185,84,0.25);color:#4ade80">${isPlaying ? 'PLAYING' : 'PAUSED'}</span>
+      const PAGES = {
+        home: () => [
+          // Row 1: Spotify Quick Row
+          {
+            cls: "key-art",
+            html: `<img class="art-svg" src="${MOCK_ALBUM_SVG}"/><div class="art-label">OPEN SPOTIFY</div>`,
+            click: () => setPage("spotify"),
+          },
+          {
+            cls: "k-green-soft",
+            html: `<span class="key-badge" style="background:rgba(29,185,84,0.25);color:#4ade80">${isPlaying ? "PLAYING" : "PAUSED"}</span>
                  <div class="key-title">Midnight City</div>
                  <div class="key-sub">M83</div>
                  <div class="mini-bar"><div style="width:54%;background:#1db954"></div></div>`,
-          click: () => setPage('spotify'),
-        },
-        {
-          cls: 'k-green',
-          html: `<i data-lucide="${isPlaying ? 'pause' : 'play'}" class="key-icon lg"></i><div class="key-title">${isPlaying ? 'Pause' : 'Play'}</div>`,
-          click: () => { isPlaying = !isPlaying; render(); showToast(isPlaying ? 'Playing' : 'Paused'); },
-        },
-        {
-          cls: '',
-          html: `<i data-lucide="skip-forward" class="key-icon" style="color:#f8fafc"></i><div class="key-title">Next</div><div class="key-sub">Skip Track</div>`,
-          click: () => showToast('Next Track'),
-        },
-        {
-          cls: 'k-green-soft',
-          html: `<i data-lucide="speaker" class="key-icon" style="color:#4ade80"></i><div class="key-title">${activeDevice}</div><div class="key-sub">Tap: Switch</div>`,
-          click: () => setPage('devices'),
-        },
-        // Row 2: Live AI Agents Row
-        {
-          cls: 'k-cyan-soft',
-          html: `<i data-lucide="bot" class="key-icon" style="color:#38bdf8"></i><div class="key-title">Antigravity</div><div class="key-sub">Coding UI</div><div class="mini-bar"><div style="width:76%;background:#38bdf8"></div></div>`,
-          click: () => setPage('agents'),
-        },
-        {
-          cls: 'k-purple-soft',
-          html: `<i data-lucide="sparkles" class="key-icon" style="color:#c084fc"></i><div class="key-title">Claude Code</div><div class="key-sub">Thinking...</div><div class="mini-bar"><div style="width:45%;background:#a855f7"></div></div>`,
-          click: () => setPage('agents'),
-        },
-        {
-          cls: 'k-amber-soft',
-          html: `<i data-lucide="bell-ring" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Codex CLI</div><span class="key-badge" style="background:#f59e0b;color:#1c1003">WAITING</span>`,
-          click: () => setPage('approval'),
-        },
-        {
-          cls: '',
-          html: `<i data-lucide="cpu" class="key-icon" style="color:#c4b5fd"></i><div class="key-title">All Agents</div><div class="key-sub">3 Active</div>`,
-          click: () => setPage('agents'),
-        },
-        {
-          cls: '',
-          html: `<i data-lucide="shield-check" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Approvals</div><div class="key-sub">1 Pending</div>`,
-          click: () => setPage('approval'),
-        },
-        // Row 3: System Telemetry + Quick Controls
-        {
-          cls: '',
-          html: `<div class="key-sub" style="color:#38bdf8;font-weight:700">CPU</div><div class="key-big" style="color:#38bdf8">42%</div>${sparkSvg('#38bdf8',[30,45,38,52,40,42])}`,
-          click: () => setPage('telemetry'),
-        },
-        {
-          cls: '',
-          html: `<div class="key-sub" style="color:#c084fc;font-weight:700">RAM</div><div class="key-big" style="color:#c084fc">64%</div><div class="key-sub">10.2 / 16 GB</div>`,
-          click: () => setPage('telemetry'),
-        },
-        {
-          cls: '',
-          html: `<div class="key-sub" style="color:#34d399;font-weight:700">GPU</div><div class="key-big" style="color:#34d399">38%</div><div class="key-sub">54°C</div>`,
-          click: () => setPage('telemetry'),
-        },
-        {
-          cls: isMuted ? 'k-red' : '',
-          html: `<i data-lucide="${isMuted ? 'volume-x' : 'volume-2'}" class="key-icon" style="color:${isMuted ? '#fca5a5' : '#38bdf8'}"></i><div class="key-title">${isMuted ? 'MUTED' : 'Vol 72%'}</div><div class="key-sub">Tap: Mute</div>`,
-          click: () => { isMuted = !isMuted; render(); showToast(isMuted ? 'Master Muted' : 'Unmuted'); },
-        },
-        {
-          cls: '',
-          html: `<i data-lucide="unlock" class="key-icon" style="color:#94a3b8"></i><div class="key-title">AUTO</div><div class="key-sub">VS Code</div>`,
-          click: () => showToast('Toggled Page Lock'),
-        },
-      ],
+            click: () => setPage("spotify"),
+          },
+          {
+            cls: "k-green",
+            html: `<i data-lucide="${isPlaying ? "pause" : "play"}" class="key-icon lg"></i><div class="key-title">${isPlaying ? "Pause" : "Play"}</div>`,
+            click: () => {
+              isPlaying = !isPlaying;
+              render();
+              showToast(isPlaying ? "Playing" : "Paused");
+            },
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="skip-forward" class="key-icon" style="color:#f8fafc"></i><div class="key-title">Next</div><div class="key-sub">Skip Track</div>`,
+            click: () => showToast("Next Track"),
+          },
+          {
+            cls: "k-green-soft",
+            html: `<i data-lucide="speaker" class="key-icon" style="color:#4ade80"></i><div class="key-title">${activeDevice}</div><div class="key-sub">Tap: Switch</div>`,
+            click: () => setPage("devices"),
+          },
+          // Row 2: Live AI Agents Row
+          {
+            cls: "k-cyan-soft",
+            html: `<i data-lucide="bot" class="key-icon" style="color:#38bdf8"></i><div class="key-title">Antigravity</div><div class="key-sub">Coding UI</div><div class="mini-bar"><div style="width:76%;background:#38bdf8"></div></div>`,
+            click: () => setPage("agents"),
+          },
+          {
+            cls: "k-purple-soft",
+            html: `<i data-lucide="sparkles" class="key-icon" style="color:#c084fc"></i><div class="key-title">Claude Code</div><div class="key-sub">Thinking...</div><div class="mini-bar"><div style="width:45%;background:#a855f7"></div></div>`,
+            click: () => setPage("agents"),
+          },
+          {
+            cls: "k-amber-soft",
+            html: `<i data-lucide="bell-ring" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Codex CLI</div><span class="key-badge" style="background:#f59e0b;color:#1c1003">WAITING</span>`,
+            click: () => setPage("approval"),
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="cpu" class="key-icon" style="color:#c4b5fd"></i><div class="key-title">All Agents</div><div class="key-sub">3 Active</div>`,
+            click: () => setPage("agents"),
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="shield-check" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Approvals</div><div class="key-sub">1 Pending</div>`,
+            click: () => setPage("approval"),
+          },
+          // Row 3: System Telemetry + Quick Controls
+          {
+            cls: "",
+            html: `<div class="key-sub" style="color:#38bdf8;font-weight:700">CPU</div><div class="key-big" style="color:#38bdf8">42%</div>${sparkSvg("#38bdf8", [30, 45, 38, 52, 40, 42])}`,
+            click: () => setPage("telemetry"),
+          },
+          {
+            cls: "",
+            html: `<div class="key-sub" style="color:#c084fc;font-weight:700">RAM</div><div class="key-big" style="color:#c084fc">64%</div><div class="key-sub">10.2 / 16 GB</div>`,
+            click: () => setPage("telemetry"),
+          },
+          {
+            cls: "",
+            html: `<div class="key-sub" style="color:#34d399;font-weight:700">GPU</div><div class="key-big" style="color:#34d399">38%</div><div class="key-sub">54°C</div>`,
+            click: () => setPage("telemetry"),
+          },
+          {
+            cls: isMuted ? "k-red" : "",
+            html: `<i data-lucide="${isMuted ? "volume-x" : "volume-2"}" class="key-icon" style="color:${isMuted ? "#fca5a5" : "#38bdf8"}"></i><div class="key-title">${isMuted ? "MUTED" : "Vol 72%"}</div><div class="key-sub">Tap: Mute</div>`,
+            click: () => {
+              isMuted = !isMuted;
+              render();
+              showToast(isMuted ? "Master Muted" : "Unmuted");
+            },
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="unlock" class="key-icon" style="color:#94a3b8"></i><div class="key-title">AUTO</div><div class="key-sub">VS Code</div>`,
+            click: () => showToast("Toggled Page Lock"),
+          },
+        ],
 
-      spotify: () => [
-        // Row 1: Cover, Info, Progress, Active Speaker, Spotify Volume
-        {
-          cls: 'key-art',
-          html: `<img class="art-svg" src="${MOCK_ALBUM_SVG}"/>`,
-          click: () => { isPlaying = !isPlaying; render(); },
-        },
-        {
-          cls: 'k-green-soft',
-          html: `<div class="key-title" style="white-space:normal;font-size:12px">Midnight City</div><div class="key-sub" style="margin-top:4px;color:#cbd5e1">M83</div><div class="key-sub">Hurry Up, We're…</div>`,
-        },
-        {
-          cls: '',
-          html: `<i data-lucide="disc-3" class="key-icon" style="color:#1db954"></i><div class="key-title">2:14 / 4:03</div><div class="mini-bar"><div style="width:55%;background:#1db954"></div></div>`,
-        },
-        {
-          cls: 'k-green-soft',
-          html: `<i data-lucide="speaker" class="key-icon" style="color:#4ade80"></i><div class="key-title">${activeDevice}</div><div class="key-sub">Tap: Switch</div>`,
-          click: () => setPage('devices'),
-        },
-        {
-          cls: 'k-cyan-soft',
-          html: `<i data-lucide="sliders-vertical" class="key-icon" style="color:#38bdf8"></i><div class="key-title">Spotify 65%</div><div class="key-sub">Lower Dial</div>`,
-          click: () => showToast('Use Lower Dial to control Spotify Volume!'),
-        },
-        // Row 2: Main Playback
-        {
-          cls: '',
-          html: `<i data-lucide="skip-back" class="key-icon lg"></i><div class="key-title">Previous</div>`,
-          click: () => showToast('Previous Track'),
-        },
-        {
-          cls: 'k-green',
-          html: `<i data-lucide="${isPlaying ? 'pause' : 'play'}" class="key-icon lg"></i><div class="key-title">${isPlaying ? 'Pause' : 'Play'}</div>`,
-          click: () => { isPlaying = !isPlaying; render(); },
-        },
-        {
-          cls: '',
-          html: `<i data-lucide="skip-forward" class="key-icon lg"></i><div class="key-title">Next</div>`,
-          click: () => showToast('Next Track'),
-        },
-        {
-          cls: isLiked ? 'k-green-soft' : '',
-          html: `<i data-lucide="heart" class="key-icon" style="color:${isLiked ? '#4ade80' : '#94a3b8'};fill:${isLiked ? '#4ade80' : 'none'}"></i><div class="key-title">${isLiked ? 'Liked' : 'Like'}</div>`,
-          click: () => { isLiked = !isLiked; render(); showToast(isLiked ? 'Saved to Liked Songs' : 'Removed Like'); },
-        },
-        {
-          cls: isShuffle ? 'k-green-soft' : '',
-          html: `<i data-lucide="shuffle" class="key-icon" style="color:${isShuffle ? '#4ade80' : '#94a3b8'}"></i><div class="key-title">Shuffle</div><div class="key-sub">${isShuffle ? 'ON' : 'OFF'}</div>`,
-          click: () => { isShuffle = !isShuffle; render(); },
-        },
-        // Row 3: Devices, Repeat, Seek, Home
-        {
-          cls: 'k-green-soft',
-          html: `<i data-lucide="cast" class="key-icon" style="color:#4ade80"></i><div class="key-title">Devices</div><div class="key-sub">Sonos &amp; All</div>`,
-          click: () => setPage('devices'),
-        },
-        {
-          cls: '',
-          html: `<i data-lucide="repeat" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Repeat</div><div class="key-sub">Context</div>`,
-          click: () => showToast('Cycled Repeat Mode'),
-        },
-        {
-          cls: '',
-          html: `<i data-lucide="rotate-ccw" class="key-icon"></i><div class="key-title">-15 sec</div>`,
-          click: () => showToast('Seek -15s'),
-        },
-        {
-          cls: '',
-          html: `<i data-lucide="rotate-cw" class="key-icon"></i><div class="key-title">+15 sec</div>`,
-          click: () => showToast('Seek +15s'),
-        },
-        {
-          cls: 'k-dim',
-          html: `<i data-lucide="home" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Home</div>`,
-          click: () => setPage('home'),
-        },
-      ],
+        spotify: () => [
+          // Row 1: Cover, Info, Progress, Active Speaker, Spotify Volume
+          {
+            cls: "key-art",
+            html: `<img class="art-svg" src="${MOCK_ALBUM_SVG}"/>`,
+            click: () => {
+              isPlaying = !isPlaying;
+              render();
+            },
+          },
+          {
+            cls: "k-green-soft",
+            html: `<div class="key-title" style="white-space:normal;font-size:12px">Midnight City</div><div class="key-sub" style="margin-top:4px;color:#cbd5e1">M83</div><div class="key-sub">Hurry Up, We're…</div>`,
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="disc-3" class="key-icon" style="color:#1db954"></i><div class="key-title">2:14 / 4:03</div><div class="mini-bar"><div style="width:55%;background:#1db954"></div></div>`,
+          },
+          {
+            cls: "k-green-soft",
+            html: `<i data-lucide="speaker" class="key-icon" style="color:#4ade80"></i><div class="key-title">${activeDevice}</div><div class="key-sub">Tap: Switch</div>`,
+            click: () => setPage("devices"),
+          },
+          {
+            cls: "k-cyan-soft",
+            html: `<i data-lucide="sliders-vertical" class="key-icon" style="color:#38bdf8"></i><div class="key-title">Spotify 65%</div><div class="key-sub">Lower Dial</div>`,
+            click: () => showToast("Use Lower Dial to control Spotify Volume!"),
+          },
+          // Row 2: Main Playback
+          {
+            cls: "",
+            html: `<i data-lucide="skip-back" class="key-icon lg"></i><div class="key-title">Previous</div>`,
+            click: () => showToast("Previous Track"),
+          },
+          {
+            cls: "k-green",
+            html: `<i data-lucide="${isPlaying ? "pause" : "play"}" class="key-icon lg"></i><div class="key-title">${isPlaying ? "Pause" : "Play"}</div>`,
+            click: () => {
+              isPlaying = !isPlaying;
+              render();
+            },
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="skip-forward" class="key-icon lg"></i><div class="key-title">Next</div>`,
+            click: () => showToast("Next Track"),
+          },
+          {
+            cls: isLiked ? "k-green-soft" : "",
+            html: `<i data-lucide="heart" class="key-icon" style="color:${isLiked ? "#4ade80" : "#94a3b8"};fill:${isLiked ? "#4ade80" : "none"}"></i><div class="key-title">${isLiked ? "Liked" : "Like"}</div>`,
+            click: () => {
+              isLiked = !isLiked;
+              render();
+              showToast(isLiked ? "Saved to Liked Songs" : "Removed Like");
+            },
+          },
+          {
+            cls: isShuffle ? "k-green-soft" : "",
+            html: `<i data-lucide="shuffle" class="key-icon" style="color:${isShuffle ? "#4ade80" : "#94a3b8"}"></i><div class="key-title">Shuffle</div><div class="key-sub">${isShuffle ? "ON" : "OFF"}</div>`,
+            click: () => {
+              isShuffle = !isShuffle;
+              render();
+            },
+          },
+          // Row 3: Devices, Repeat, Seek, Home
+          {
+            cls: "k-green-soft",
+            html: `<i data-lucide="cast" class="key-icon" style="color:#4ade80"></i><div class="key-title">Devices</div><div class="key-sub">Sonos &amp; All</div>`,
+            click: () => setPage("devices"),
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="repeat" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Repeat</div><div class="key-sub">Context</div>`,
+            click: () => showToast("Cycled Repeat Mode"),
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="rotate-ccw" class="key-icon"></i><div class="key-title">-15 sec</div>`,
+            click: () => showToast("Seek -15s"),
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="rotate-cw" class="key-icon"></i><div class="key-title">+15 sec</div>`,
+            click: () => showToast("Seek +15s"),
+          },
+          {
+            cls: "k-dim",
+            html: `<i data-lucide="home" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Home</div>`,
+            click: () => setPage("home"),
+          },
+        ],
 
-      devices: () => {
-        const devs = [
-          { name: 'Sonos Living', type: 'Speaker', icon: 'speaker', vol: '65%' },
-          { name: 'Sonos Bedroom', type: 'Speaker', icon: 'speaker', vol: '40%' },
-          { name: 'Javier PC', type: 'Computer', icon: 'monitor', vol: '80%' },
-          { name: 'MacBook Pro', type: 'Computer', icon: 'laptop', vol: '55%' },
-          { name: 'iPhone 16 Pro', type: 'Smartphone', icon: 'smartphone', vol: '70%' },
-        ];
-        const cells = [];
-        for (let i = 0; i < 10; i++) {
-          const d = devs[i];
-          if (d) {
-            const active = d.name === activeDevice;
-            cells.push({
-              cls: active ? 'k-green-soft' : '',
-              html: `<i data-lucide="${d.icon}" class="key-icon" style="color:${active ? '#4ade80' : '#cbd5e1'}"></i>
+        devices: () => {
+          const devs = [
+            {
+              name: "Sonos Living",
+              type: "Speaker",
+              icon: "speaker",
+              vol: "65%",
+            },
+            {
+              name: "Sonos Bedroom",
+              type: "Speaker",
+              icon: "speaker",
+              vol: "40%",
+            },
+            {
+              name: "Javier PC",
+              type: "Computer",
+              icon: "monitor",
+              vol: "80%",
+            },
+            {
+              name: "MacBook Pro",
+              type: "Computer",
+              icon: "laptop",
+              vol: "55%",
+            },
+            {
+              name: "iPhone 16 Pro",
+              type: "Smartphone",
+              icon: "smartphone",
+              vol: "70%",
+            },
+          ];
+          const cells = [];
+          for (let i = 0; i < 10; i++) {
+            const d = devs[i];
+            if (d) {
+              const active = d.name === activeDevice;
+              cells.push({
+                cls: active ? "k-green-soft" : "",
+                html: `<i data-lucide="${d.icon}" class="key-icon" style="color:${active ? "#4ade80" : "#cbd5e1"}"></i>
                      <div class="key-title">${d.name}</div>
-                     <span class="key-badge" style="background:${active ? '#1db954' : 'rgba(255,255,255,0.08)'};color:${active ? '#052e16' : '#94a3b8'}">${active ? 'ACTIVE' : d.type}</span>`,
-              click: () => { activeDevice = d.name; render(); showToast(`Transferred Spotify playback to ${d.name}!`); },
-            });
-          } else {
-            cells.push({ cls: 'k-dim', html: `<div class="key-sub" style="opacity:0.35">Empty Slot</div>` });
+                     <span class="key-badge" style="background:${active ? "#1db954" : "rgba(255,255,255,0.08)"};color:${active ? "#052e16" : "#94a3b8"}">${active ? "ACTIVE" : d.type}</span>`,
+                click: () => {
+                  activeDevice = d.name;
+                  render();
+                  showToast(`Transferred Spotify playback to ${d.name}!`);
+                },
+              });
+            } else {
+              cells.push({
+                cls: "k-dim",
+                html: `<div class="key-sub" style="opacity:0.35">Empty Slot</div>`,
+              });
+            }
           }
-        }
-        cells.push(
-          { cls: '', html: `<i data-lucide="arrow-left" class="key-icon"></i><div class="key-title">Back</div>`, click: () => setPage('spotify') },
-          { cls: '', html: `<i data-lucide="refresh-cw" class="key-icon" style="color:#38bdf8"></i><div class="key-title">Refresh</div>`, click: () => showToast('Refreshed Spotify Connect devices') },
-          { cls: 'k-green', html: `<i data-lucide="${isPlaying ? 'pause' : 'play'}" class="key-icon"></i><div class="key-title">${isPlaying ? 'Pause' : 'Play'}</div>`, click: () => { isPlaying = !isPlaying; render(); } },
-          { cls: 'k-cyan-soft', html: `<i data-lucide="volume-2" class="key-icon" style="color:#38bdf8"></i><div class="key-title">Dev Vol 65%</div><div class="key-sub">Lower Dial</div>` },
-          { cls: 'k-dim', html: `<i data-lucide="home" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Home</div>`, click: () => setPage('home') },
-        );
-        return cells;
-      },
+          cells.push(
+            {
+              cls: "",
+              html: `<i data-lucide="arrow-left" class="key-icon"></i><div class="key-title">Back</div>`,
+              click: () => setPage("spotify"),
+            },
+            {
+              cls: "",
+              html: `<i data-lucide="refresh-cw" class="key-icon" style="color:#38bdf8"></i><div class="key-title">Refresh</div>`,
+              click: () => showToast("Refreshed Spotify Connect devices"),
+            },
+            {
+              cls: "k-green",
+              html: `<i data-lucide="${isPlaying ? "pause" : "play"}" class="key-icon"></i><div class="key-title">${isPlaying ? "Pause" : "Play"}</div>`,
+              click: () => {
+                isPlaying = !isPlaying;
+                render();
+              },
+            },
+            {
+              cls: "k-cyan-soft",
+              html: `<i data-lucide="volume-2" class="key-icon" style="color:#38bdf8"></i><div class="key-title">Dev Vol 65%</div><div class="key-sub">Lower Dial</div>`,
+            },
+            {
+              cls: "k-dim",
+              html: `<i data-lucide="home" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Home</div>`,
+              click: () => setPage("home"),
+            },
+          );
+          return cells;
+        },
 
-      agents: () => {
-        const list = [
-          { name: 'Antigravity', status: 'CODING', task: '5x3 Grid UI', pct: 80, color: '#38bdf8', cls: 'k-cyan-soft', icon: 'bot' },
-          { name: 'Claude Code', status: 'THINKING', task: 'Review PR #42', pct: 45, color: '#c084fc', cls: 'k-purple-soft', icon: 'sparkles' },
-          { name: 'Codex CLI', status: 'WAITING', task: 'Approve Deploy', pct: 90, color: '#fbbf24', cls: 'k-amber-soft', icon: 'bell-ring', action: () => setPage('approval') },
-          { name: 'Test Runner', status: 'DONE', task: '48/48 Passed', pct: 100, color: '#34d399', cls: 'k-green-soft', icon: 'check-circle-2' },
-        ];
-        const cells = [];
-        for (let i = 0; i < 10; i++) {
-          const a = list[i];
-          if (a) {
-            cells.push({
-              cls: a.cls,
-              html: `<i data-lucide="${a.icon}" class="key-icon" style="color:${a.color}"></i>
+        agents: () => {
+          const list = [
+            {
+              name: "Antigravity",
+              status: "CODING",
+              task: "5x3 Grid UI",
+              pct: 80,
+              color: "#38bdf8",
+              cls: "k-cyan-soft",
+              icon: "bot",
+            },
+            {
+              name: "Claude Code",
+              status: "THINKING",
+              task: "Review PR #42",
+              pct: 45,
+              color: "#c084fc",
+              cls: "k-purple-soft",
+              icon: "sparkles",
+            },
+            {
+              name: "Codex CLI",
+              status: "WAITING",
+              task: "Approve Deploy",
+              pct: 90,
+              color: "#fbbf24",
+              cls: "k-amber-soft",
+              icon: "bell-ring",
+              action: () => setPage("approval"),
+            },
+            {
+              name: "Test Runner",
+              status: "DONE",
+              task: "48/48 Passed",
+              pct: 100,
+              color: "#34d399",
+              cls: "k-green-soft",
+              icon: "check-circle-2",
+            },
+          ];
+          const cells = [];
+          for (let i = 0; i < 10; i++) {
+            const a = list[i];
+            if (a) {
+              cells.push({
+                cls: a.cls,
+                html: `<i data-lucide="${a.icon}" class="key-icon" style="color:${a.color}"></i>
                      <div class="key-title">${a.name}</div>
                      <div class="key-sub">${a.task}</div>
                      <div class="mini-bar"><div style="width:${a.pct}%;background:${a.color}"></div></div>`,
-              click: a.action || (() => showToast(`Focused ${a.name}`)),
-            });
-          } else {
-            cells.push({ cls: 'k-dim', html: `<i data-lucide="plus" class="key-icon" style="color:#334155"></i><div class="key-sub" style="opacity:0.4">Agent Slot</div>` });
+                click: a.action || (() => showToast(`Focused ${a.name}`)),
+              });
+            } else {
+              cells.push({
+                cls: "k-dim",
+                html: `<i data-lucide="plus" class="key-icon" style="color:#334155"></i><div class="key-sub" style="opacity:0.4">Agent Slot</div>`,
+              });
+            }
           }
-        }
-        cells.push(
-          { cls: 'k-dim', html: `<i data-lucide="home" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Home</div>`, click: () => setPage('home') },
-          { cls: '', html: `<i data-lucide="trash-2" class="key-icon" style="color:#f87171"></i><div class="key-title">Clear Done</div>`, click: () => showToast('Cleared completed agents') },
-          { cls: '', html: `<i data-lucide="filter" class="key-icon" style="color:#cbd5e1"></i><div class="key-title">Active Only</div>` },
-          { cls: 'k-amber-soft', html: `<i data-lucide="shield-alert" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Test Approve</div>`, click: () => setPage('approval') },
-          { cls: 'k-purple-soft', html: `<i data-lucide="plug-zap" class="key-icon" style="color:#c4b5fd"></i><div class="key-title">MCP Ready</div><div class="key-sub">:3030/mcp</div>` },
-        );
-        return cells;
-      },
+          cells.push(
+            {
+              cls: "k-dim",
+              html: `<i data-lucide="home" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Home</div>`,
+              click: () => setPage("home"),
+            },
+            {
+              cls: "",
+              html: `<i data-lucide="trash-2" class="key-icon" style="color:#f87171"></i><div class="key-title">Clear Done</div>`,
+              click: () => showToast("Cleared completed agents"),
+            },
+            {
+              cls: "",
+              html: `<i data-lucide="filter" class="key-icon" style="color:#cbd5e1"></i><div class="key-title">Active Only</div>`,
+            },
+            {
+              cls: "k-amber-soft",
+              html: `<i data-lucide="shield-alert" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Test Approve</div>`,
+              click: () => setPage("approval"),
+            },
+            {
+              cls: "k-purple-soft",
+              html: `<i data-lucide="plug-zap" class="key-icon" style="color:#c4b5fd"></i><div class="key-title">MCP Ready</div><div class="key-sub">:3030/mcp</div>`,
+            },
+          );
+          return cells;
+        },
 
-      telemetry: () => [
-        { cls: 'k-cyan-soft', html: `<i data-lucide="cpu" class="key-icon" style="color:#38bdf8"></i><div class="key-big" style="color:#38bdf8">42%</div>${sparkSvg('#38bdf8',[30,50,42,60,48,42])}` },
-        { cls: 'k-purple-soft', html: `<i data-lucide="memory-stick" class="key-icon" style="color:#c084fc"></i><div class="key-big" style="color:#c084fc">64%</div><div class="key-sub">10.2 / 16 GB</div>` },
-        { cls: 'k-green-soft', html: `<i data-lucide="gauge" class="key-icon" style="color:#34d399"></i><div class="key-big" style="color:#34d399">38%</div><div class="key-sub">54°C · RTX</div>` },
-        { cls: '', html: `<i data-lucide="clock" class="key-icon" style="color:#e2e8f0"></i><div class="key-title">23:54</div><div class="key-sub">Up 4h 12m</div>` },
-        { cls: '', html: `<i data-lucide="app-window" class="key-icon" style="color:#93c5fd"></i><div class="key-title">VS Code</div><div class="key-sub">Foreground</div>` },
+        telemetry: () => [
+          {
+            cls: "k-cyan-soft",
+            html: `<i data-lucide="cpu" class="key-icon" style="color:#38bdf8"></i><div class="key-big" style="color:#38bdf8">42%</div>${sparkSvg("#38bdf8", [30, 50, 42, 60, 48, 42])}`,
+          },
+          {
+            cls: "k-purple-soft",
+            html: `<i data-lucide="memory-stick" class="key-icon" style="color:#c084fc"></i><div class="key-big" style="color:#c084fc">64%</div><div class="key-sub">10.2 / 16 GB</div>`,
+          },
+          {
+            cls: "k-green-soft",
+            html: `<i data-lucide="gauge" class="key-icon" style="color:#34d399"></i><div class="key-big" style="color:#34d399">38%</div><div class="key-sub">54°C · RTX</div>`,
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="clock" class="key-icon" style="color:#e2e8f0"></i><div class="key-title">23:54</div><div class="key-sub">Up 4h 12m</div>`,
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="app-window" class="key-icon" style="color:#93c5fd"></i><div class="key-title">VS Code</div><div class="key-sub">Foreground</div>`,
+          },
 
-        { cls: '', html: `<i data-lucide="volume-1" class="key-icon"></i><div class="key-title">Master −</div>`, click: () => showToast('Master Vol -10%') },
-        { cls: isMuted ? 'k-red' : '', html: `<i data-lucide="${isMuted ? 'volume-x' : 'volume-2'}" class="key-icon" style="color:${isMuted ? '#fca5a5' : '#38bdf8'}"></i><div class="key-title">${isMuted ? 'Unmute' : 'Mute'}</div><div class="key-sub">72%</div>`, click: () => { isMuted = !isMuted; render(); } },
-        { cls: '', html: `<i data-lucide="volume-2" class="key-icon"></i><div class="key-title">Master +</div>`, click: () => showToast('Master Vol +10%') },
-        { cls: 'k-green-soft', html: `<i data-lucide="music" class="key-icon" style="color:#4ade80"></i><div class="key-title">Spotify −</div><div class="key-sub">65%</div>`, click: () => showToast('Spotify Vol -10%') },
-        { cls: 'k-green-soft', html: `<i data-lucide="music" class="key-icon" style="color:#4ade80"></i><div class="key-title">Spotify +</div><div class="key-sub">65%</div>`, click: () => showToast('Spotify Vol +10%') },
+          {
+            cls: "",
+            html: `<i data-lucide="volume-1" class="key-icon"></i><div class="key-title">Master −</div>`,
+            click: () => showToast("Master Vol -10%"),
+          },
+          {
+            cls: isMuted ? "k-red" : "",
+            html: `<i data-lucide="${isMuted ? "volume-x" : "volume-2"}" class="key-icon" style="color:${isMuted ? "#fca5a5" : "#38bdf8"}"></i><div class="key-title">${isMuted ? "Unmute" : "Mute"}</div><div class="key-sub">72%</div>`,
+            click: () => {
+              isMuted = !isMuted;
+              render();
+            },
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="volume-2" class="key-icon"></i><div class="key-title">Master +</div>`,
+            click: () => showToast("Master Vol +10%"),
+          },
+          {
+            cls: "k-green-soft",
+            html: `<i data-lucide="music" class="key-icon" style="color:#4ade80"></i><div class="key-title">Spotify −</div><div class="key-sub">65%</div>`,
+            click: () => showToast("Spotify Vol -10%"),
+          },
+          {
+            cls: "k-green-soft",
+            html: `<i data-lucide="music" class="key-icon" style="color:#4ade80"></i><div class="key-title">Spotify +</div><div class="key-sub">65%</div>`,
+            click: () => showToast("Spotify Vol +10%"),
+          },
 
-        { cls: 'k-dim', html: `<i data-lucide="home" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Home</div>`, click: () => setPage('home') },
-        { cls: '', html: `<i data-lucide="sun-dim" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Dim −</div>` },
-        { cls: '', html: `<i data-lucide="sun" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Bright +</div><div class="key-sub">85%</div>` },
-        { cls: '', html: `<i data-lucide="unlock" class="key-icon" style="color:#34d399"></i><div class="key-title">Auto-Switch</div><div class="key-sub">ON</div>` },
-        { cls: '', html: `<i data-lucide="vibrate" class="key-icon" style="color:#c084fc"></i><div class="key-title">Haptics</div><div class="key-sub">ON</div>` },
-      ],
+          {
+            cls: "k-dim",
+            html: `<i data-lucide="home" class="key-icon" style="color:#94a3b8"></i><div class="key-title">Home</div>`,
+            click: () => setPage("home"),
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="sun-dim" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Dim −</div>`,
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="sun" class="key-icon" style="color:#fbbf24"></i><div class="key-title">Bright +</div><div class="key-sub">85%</div>`,
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="unlock" class="key-icon" style="color:#34d399"></i><div class="key-title">Auto-Switch</div><div class="key-sub">ON</div>`,
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="vibrate" class="key-icon" style="color:#c084fc"></i><div class="key-title">Haptics</div><div class="key-sub">ON</div>`,
+          },
+        ],
 
-      approval: () => [
-        { cls: 'k-amber-soft', html: `<i data-lucide="shield-alert" class="key-icon lg" style="color:#fbbf24"></i><div class="key-title">APPROVAL</div><div class="key-sub">Required</div>` },
-        { cls: 'k-purple-soft', html: `<i data-lucide="bot" class="key-icon" style="color:#c4b5fd"></i><div class="key-title">Codex CLI</div><div class="key-sub">Agent</div>` },
-        { cls: '', html: `<div class="key-sub" style="color:#fbbf24">ACTION</div><div class="key-title" style="white-space:normal">Deploy v0.2 to prod?</div>` },
-        { cls: '', html: `<div class="key-sub">COMMAND</div><div class="key-sub" style="white-space:normal;color:#e2e8f0">npm run build && deploy</div>` },
-        { cls: '', html: `<i data-lucide="timer" class="key-icon" style="color:#fbbf24"></i><div class="key-title">0:58</div><div class="key-sub">Timeout</div>` },
+        approval: () => [
+          {
+            cls: "k-amber-soft",
+            html: `<i data-lucide="shield-alert" class="key-icon lg" style="color:#fbbf24"></i><div class="key-title">APPROVAL</div><div class="key-sub">Required</div>`,
+          },
+          {
+            cls: "k-purple-soft",
+            html: `<i data-lucide="bot" class="key-icon" style="color:#c4b5fd"></i><div class="key-title">Codex CLI</div><div class="key-sub">Agent</div>`,
+          },
+          {
+            cls: "",
+            html: `<div class="key-sub" style="color:#fbbf24">ACTION</div><div class="key-title" style="white-space:normal">Deploy v0.2 to prod?</div>`,
+          },
+          {
+            cls: "",
+            html: `<div class="key-sub">COMMAND</div><div class="key-sub" style="white-space:normal;color:#e2e8f0">npm run build && deploy</div>`,
+          },
+          {
+            cls: "",
+            html: `<i data-lucide="timer" class="key-icon" style="color:#fbbf24"></i><div class="key-title">0:58</div><div class="key-sub">Timeout</div>`,
+          },
 
-        { cls: 'k-dim', html: `` },
-        { cls: 'k-dim', html: `` },
-        { cls: '', html: `<i data-lucide="external-link" class="key-icon" style="color:#93c5fd"></i><div class="key-title">Focus App</div>`, click: () => showToast('Focused terminal window') },
-        { cls: 'k-dim', html: `` },
-        { cls: 'k-dim', html: `` },
+          { cls: "k-dim", html: `` },
+          { cls: "k-dim", html: `` },
+          {
+            cls: "",
+            html: `<i data-lucide="external-link" class="key-icon" style="color:#93c5fd"></i><div class="key-title">Focus App</div>`,
+            click: () => showToast("Focused terminal window"),
+          },
+          { cls: "k-dim", html: `` },
+          { cls: "k-dim", html: `` },
 
-        { cls: 'k-red', html: `<i data-lucide="x" class="key-icon lg" style="color:#fca5a5"></i><div class="key-title" style="color:#fca5a5">REJECT</div>`, click: () => { showToast('Rejected!'); setPage('agents'); } },
-        { cls: 'k-red', html: `<i data-lucide="x-circle" class="key-icon" style="color:#fca5a5"></i><div class="key-title" style="color:#fca5a5">Deny</div>`, click: () => { showToast('Rejected!'); setPage('agents'); } },
-        { cls: 'k-dim', html: `<div class="key-sub">Tap Green<br>or Red Key</div>` },
-        { cls: 'k-emerald', html: `<i data-lucide="check-circle-2" class="key-icon"></i><div class="key-title">Allow</div>`, click: () => { showToast('Approved!'); setPage('agents'); } },
-        { cls: 'k-emerald', html: `<i data-lucide="check" class="key-icon lg"></i><div class="key-title">APPROVE</div>`, click: () => { showToast('Approved!'); setPage('agents'); } },
-      ],
-    };
+          {
+            cls: "k-red",
+            html: `<i data-lucide="x" class="key-icon lg" style="color:#fca5a5"></i><div class="key-title" style="color:#fca5a5">REJECT</div>`,
+            click: () => {
+              showToast("Rejected!");
+              setPage("agents");
+            },
+          },
+          {
+            cls: "k-red",
+            html: `<i data-lucide="x-circle" class="key-icon" style="color:#fca5a5"></i><div class="key-title" style="color:#fca5a5">Deny</div>`,
+            click: () => {
+              showToast("Rejected!");
+              setPage("agents");
+            },
+          },
+          {
+            cls: "k-dim",
+            html: `<div class="key-sub">Tap Green<br>or Red Key</div>`,
+          },
+          {
+            cls: "k-emerald",
+            html: `<i data-lucide="check-circle-2" class="key-icon"></i><div class="key-title">Allow</div>`,
+            click: () => {
+              showToast("Approved!");
+              setPage("agents");
+            },
+          },
+          {
+            cls: "k-emerald",
+            html: `<i data-lucide="check" class="key-icon lg"></i><div class="key-title">APPROVE</div>`,
+            click: () => {
+              showToast("Approved!");
+              setPage("agents");
+            },
+          },
+        ],
+      };
 
-    let currentPage = 'home';
+      let currentPage = "home";
 
-    function setPage(p) {
-      currentPage = p;
-      document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.page === p));
-      const isSpot = p === 'spotify' || p === 'devices';
-      document.getElementById('dial2-title').textContent = isSpot ? 'SPOTIFY VOL' : 'BRIGHTNESS';
-      document.getElementById('dial2-title').style.color = isSpot ? '#4ade80' : '#ffffff';
-      document.getElementById('dial2-knob').style.borderColor = isSpot ? '#1db954' : '#3b4559';
-      render();
-    }
+      function setPage(p) {
+        currentPage = p;
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.toggle("active", t.dataset.page === p));
+        const isSpot = p === "spotify" || p === "devices";
+        document.getElementById("dial2-title").textContent = isSpot
+          ? "SPOTIFY VOL"
+          : "BRIGHTNESS";
+        document.getElementById("dial2-title").style.color = isSpot
+          ? "#4ade80"
+          : "#ffffff";
+        document.getElementById("dial2-knob").style.borderColor = isSpot
+          ? "#1db954"
+          : "#3b4559";
+        render();
+      }
 
-    function render() {
-      const grid = document.getElementById('grid');
-      const keys = PAGES[currentPage]();
-      grid.innerHTML = '';
-      keys.forEach((k) => {
-        const el = document.createElement('div');
-        el.className = `key ${k.cls || ''}`;
-        el.innerHTML = k.html;
-        if (k.click) el.onclick = k.click;
-        grid.appendChild(el);
+      function render() {
+        const grid = document.getElementById("grid");
+        const keys = PAGES[currentPage]();
+        grid.innerHTML = "";
+        keys.forEach((k) => {
+          const el = document.createElement("div");
+          el.className = `key ${k.cls || ""}`;
+          el.innerHTML = k.html;
+          if (k.click) el.onclick = k.click;
+          grid.appendChild(el);
+        });
+        lucide.createIcons();
+      }
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.onclick = () => setPage(btn.dataset.page);
       });
-      lucide.createIcons();
-    }
 
-    document.querySelectorAll('.tab').forEach((btn) => {
-      btn.onclick = () => setPage(btn.dataset.page);
-    });
-
-    render();
-  </script>
-</body>
+      render();
+    </script>
+  </body>
 </html>

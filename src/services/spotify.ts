@@ -1,15 +1,15 @@
-import crypto from 'node:crypto';
-import type { ConfigStore } from '../config/store.js';
-import type { PlatformBridge } from '../platform/types.js';
-import type { MediaTrack, SpotifyDevice } from '../types.js';
+import crypto from "node:crypto";
+import type { ConfigStore } from "../config/store.js";
+import type { PlatformBridge } from "../platform/types.js";
+import type { MediaTrack, SpotifyDevice } from "../types.js";
 
 const SPOTIFY_SCOPES = [
-  'user-read-currently-playing',
-  'user-read-playback-state',
-  'user-modify-playback-state',
-  'user-library-read',
-  'user-library-modify',
-].join(' ');
+  "user-read-currently-playing",
+  "user-read-playback-state",
+  "user-modify-playback-state",
+  "user-library-read",
+  "user-library-modify",
+].join(" ");
 
 export class SpotifyMediaService {
   private pollTimer: NodeJS.Timeout | null = null;
@@ -17,14 +17,14 @@ export class SpotifyMediaService {
   private pkceVerifier: string | null = null;
   private spotifyTrack: MediaTrack | null = null;
   private devices: SpotifyDevice[] = [];
-  private lastArtworkUrl = '';
+  private lastArtworkUrl = "";
   private cachedSpotifyArt: string | undefined;
   private currentTrackId: string | null = null;
 
   constructor(
     private readonly configStore: ConfigStore,
     private readonly platform: PlatformBridge,
-    private readonly serverPort: number
+    private readonly serverPort: number,
   ) {}
 
   public start(): void {
@@ -57,22 +57,25 @@ export class SpotifyMediaService {
   public createAuthUrl(clientId?: string): string {
     const cid = (clientId ?? this.configStore.get().spotifyClientId).trim();
     if (!cid) {
-      throw new Error('Set your Spotify Client ID first in Studio -> Spotify');
+      throw new Error("Set your Spotify Client ID first in Studio -> Spotify");
     }
     if (clientId && clientId !== this.configStore.get().spotifyClientId) {
       this.configStore.update({ spotifyClientId: cid });
     }
 
-    const verifier = crypto.randomBytes(48).toString('base64url');
+    const verifier = crypto.randomBytes(48).toString("base64url");
     this.pkceVerifier = verifier;
-    const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+    const challenge = crypto
+      .createHash("sha256")
+      .update(verifier)
+      .digest("base64url");
 
     const params = new URLSearchParams({
-      response_type: 'code',
+      response_type: "code",
       client_id: cid,
       scope: SPOTIFY_SCOPES,
       redirect_uri: this.getRedirectUri(),
-      code_challenge_method: 'S256',
+      code_challenge_method: "S256",
       code_challenge: challenge,
     });
     return `https://accounts.spotify.com/authorize?${params.toString()}`;
@@ -81,22 +84,24 @@ export class SpotifyMediaService {
   public async handleOAuthCallback(code: string): Promise<void> {
     const cid = this.configStore.get().spotifyClientId.trim();
     if (!cid || !this.pkceVerifier) {
-      throw new Error('Missing Spotify Client ID or PKCE verifier');
+      throw new Error("Missing Spotify Client ID or PKCE verifier");
     }
     const body = new URLSearchParams({
       client_id: cid,
-      grant_type: 'authorization_code',
+      grant_type: "authorization_code",
       code,
       redirect_uri: this.getRedirectUri(),
       code_verifier: this.pkceVerifier,
     });
-    const res = await fetch('https://accounts.spotify.com/api/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    const res = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: body.toString(),
     });
     if (!res.ok) {
-      throw new Error(`Spotify token exchange failed: ${res.status} ${await res.text()}`);
+      throw new Error(
+        `Spotify token exchange failed: ${res.status} ${await res.text()}`,
+      );
     }
     const json = (await res.json()) as any;
     this.configStore.update({
@@ -128,12 +133,12 @@ export class SpotifyMediaService {
     try {
       const body = new URLSearchParams({
         client_id: cfg.spotifyClientId,
-        grant_type: 'refresh_token',
+        grant_type: "refresh_token",
         refresh_token: tokens.refreshToken,
       });
-      const res = await fetch('https://accounts.spotify.com/api/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: body.toString(),
       });
       if (!res.ok) return null;
@@ -155,7 +160,7 @@ export class SpotifyMediaService {
     const token = await this.getValidToken();
     if (!token) return this.devices;
     try {
-      const res = await fetch('https://api.spotify.com/v1/me/player/devices', {
+      const res = await fetch("https://api.spotify.com/v1/me/player/devices", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return this.devices;
@@ -165,10 +170,11 @@ export class SpotifyMediaService {
         .filter((d: any) => d && d.id)
         .map((d: any) => ({
           id: String(d.id),
-          name: String(d.name || 'Speaker'),
-          type: String(d.type || 'Speaker'),
+          name: String(d.name || "Speaker"),
+          type: String(d.type || "Speaker"),
           isActive: Boolean(d.is_active),
-          volumePercent: typeof d.volume_percent === 'number' ? d.volume_percent : null,
+          volumePercent:
+            typeof d.volume_percent === "number" ? d.volume_percent : null,
           supportsVolume: d.supports_volume !== false,
         }));
     } catch {
@@ -185,16 +191,19 @@ export class SpotifyMediaService {
     const token = await this.getValidToken();
     if (!token) return false;
     try {
-      const res = await fetch('https://api.spotify.com/v1/me/player', {
-        method: 'PUT',
+      const res = await fetch("https://api.spotify.com/v1/me/player", {
+        method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ device_ids: [deviceId], play: true }),
       });
       if (res.ok || res.status === 204) {
-        this.devices = this.devices.map((d) => ({ ...d, isActive: d.id === deviceId }));
+        this.devices = this.devices.map((d) => ({
+          ...d,
+          isActive: d.id === deviceId,
+        }));
         setTimeout(() => {
           void this.pollSpotifyApi();
           void this.refreshDevices();
@@ -212,7 +221,7 @@ export class SpotifyMediaService {
     if (!token) return;
 
     try {
-      const res = await fetch('https://api.spotify.com/v1/me/player', {
+      const res = await fetch("https://api.spotify.com/v1/me/player", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 204) {
@@ -225,7 +234,7 @@ export class SpotifyMediaService {
       if (!item) return;
 
       const artUrl: string =
-        item.album?.images?.[1]?.url || item.album?.images?.[0]?.url || '';
+        item.album?.images?.[1]?.url || item.album?.images?.[0]?.url || "";
       if (artUrl && artUrl !== this.lastArtworkUrl) {
         this.lastArtworkUrl = artUrl;
         this.cachedSpotifyArt = await this.fetchDataUrl(artUrl);
@@ -233,21 +242,21 @@ export class SpotifyMediaService {
 
       this.currentTrackId = item.id || null;
       const artists = Array.isArray(item.artists)
-        ? item.artists.map((a: any) => a.name).join(', ')
-        : '';
+        ? item.artists.map((a: any) => a.name).join(", ")
+        : "";
 
       const devVol =
-        typeof data.device?.volume_percent === 'number'
+        typeof data.device?.volume_percent === "number"
           ? data.device.volume_percent
-          : this.platform.getSpotifyAppVolume() ?? 80;
+          : (this.platform.getSpotifyAppVolume() ?? 80);
 
       this.spotifyTrack = {
         isPlaying: Boolean(data.is_playing),
-        title: item.name || '',
+        title: item.name || "",
         artist: artists,
-        album: item.album?.name || '',
-        source: 'spotify-api',
-        sourceApp: data.device?.name || 'Spotify',
+        album: item.album?.name || "",
+        source: "spotify-api",
+        sourceApp: data.device?.name || "Spotify",
         deviceName: data.device?.name || undefined,
         deviceId: data.device?.id || undefined,
         positionMs: Number(data.progress_ms) || 0,
@@ -255,9 +264,13 @@ export class SpotifyMediaService {
         artworkDataUrl: this.cachedSpotifyArt,
         artworkHash: item.id || `${item.name}|${artists}`,
         shuffle: Boolean(data.shuffle_state),
-        repeatState: data.repeat_state || 'off',
+        repeatState: data.repeat_state || "off",
         spotifyVolume: devVol,
-        isLiked: this.spotifyTrack?.artworkHash === (item.id || `${item.name}|${artists}`) ? this.spotifyTrack?.isLiked : undefined,
+        isLiked:
+          this.spotifyTrack?.artworkHash ===
+          (item.id || `${item.name}|${artists}`)
+            ? this.spotifyTrack?.isLiked
+            : undefined,
         updatedAt: Date.now(),
       };
     } catch {
@@ -269,9 +282,9 @@ export class SpotifyMediaService {
     try {
       const res = await fetch(url);
       if (!res.ok) return undefined;
-      const mime = res.headers.get('content-type') || 'image/jpeg';
+      const mime = res.headers.get("content-type") || "image/jpeg";
       const buf = Buffer.from(await res.arrayBuffer());
-      return `data:${mime};base64,${buf.toString('base64')}`;
+      return `data:${mime};base64,${buf.toString("base64")}`;
     } catch {
       return undefined;
     }
@@ -289,7 +302,9 @@ export class SpotifyMediaService {
       return { ...base, spotifyVolume: spotVol };
     }
 
-    const elapsed = base.isPlaying ? Math.max(0, Date.now() - base.updatedAt) : 0;
+    const elapsed = base.isPlaying
+      ? Math.max(0, Date.now() - base.updatedAt)
+      : 0;
     const positionMs =
       base.durationMs > 0
         ? Math.min(base.durationMs, base.positionMs + elapsed)
@@ -308,11 +323,15 @@ export class SpotifyMediaService {
     const activeDev = this.devices.find((d) => d.isActive);
 
     // If Spotify Web API is active (especially on Sonos / remote speaker!), control via Spotify API
-    if (token && this.spotifyTrack && (!activeDev || activeDev.supportsVolume)) {
+    if (
+      token &&
+      this.spotifyTrack &&
+      (!activeDev || activeDev.supportsVolume)
+    ) {
       try {
         const res = await fetch(
           `https://api.spotify.com/v1/me/player/volume?volume_percent=${clamped}`,
-          { method: 'PUT', headers: { Authorization: `Bearer ${token}` } }
+          { method: "PUT", headers: { Authorization: `Bearer ${token}` } },
         );
         if (res.ok || res.status === 204) {
           this.spotifyTrack.spotifyVolume = clamped;
@@ -338,11 +357,14 @@ export class SpotifyMediaService {
   public async playPause(): Promise<void> {
     const token = await this.getValidToken();
     if (token && this.spotifyTrack) {
-      const endpoint = this.spotifyTrack.isPlaying ? 'pause' : 'play';
-      const res = await fetch(`https://api.spotify.com/v1/me/player/${endpoint}`, {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const endpoint = this.spotifyTrack.isPlaying ? "pause" : "play";
+      const res = await fetch(
+        `https://api.spotify.com/v1/me/player/${endpoint}`,
+        {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       if (res.ok || res.status === 204) {
         this.spotifyTrack.isPlaying = !this.spotifyTrack.isPlaying;
         this.spotifyTrack.updatedAt = Date.now();
@@ -355,8 +377,8 @@ export class SpotifyMediaService {
   public async next(): Promise<void> {
     const token = await this.getValidToken();
     if (token && this.spotifyTrack) {
-      const res = await fetch('https://api.spotify.com/v1/me/player/next', {
-        method: 'POST',
+      const res = await fetch("https://api.spotify.com/v1/me/player/next", {
+        method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok || res.status === 204) {
@@ -370,8 +392,8 @@ export class SpotifyMediaService {
   public async previous(): Promise<void> {
     const token = await this.getValidToken();
     if (token && this.spotifyTrack) {
-      const res = await fetch('https://api.spotify.com/v1/me/player/previous', {
-        method: 'POST',
+      const res = await fetch("https://api.spotify.com/v1/me/player/previous", {
+        method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok || res.status === 204) {
@@ -386,11 +408,20 @@ export class SpotifyMediaService {
     const token = await this.getValidToken();
     if (!token || !this.spotifyTrack) return;
     const cur = this.getTrack().positionMs;
-    const nextMs = Math.max(0, Math.min(this.spotifyTrack.durationMs || cur + 15000, cur + deltaSec * 1000));
-    await fetch(`https://api.spotify.com/v1/me/player/seek?position_ms=${Math.round(nextMs)}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const nextMs = Math.max(
+      0,
+      Math.min(
+        this.spotifyTrack.durationMs || cur + 15000,
+        cur + deltaSec * 1000,
+      ),
+    );
+    await fetch(
+      `https://api.spotify.com/v1/me/player/seek?position_ms=${Math.round(nextMs)}`,
+      {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
     this.spotifyTrack.positionMs = nextMs;
     this.spotifyTrack.updatedAt = Date.now();
   }
@@ -399,10 +430,13 @@ export class SpotifyMediaService {
     const token = await this.getValidToken();
     if (!token || !this.spotifyTrack) return null;
     const next = !this.spotifyTrack.shuffle;
-    const res = await fetch(`https://api.spotify.com/v1/me/player/shuffle?state=${next}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await fetch(
+      `https://api.spotify.com/v1/me/player/shuffle?state=${next}`,
+      {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
     if (res.ok || res.status === 204) {
       this.spotifyTrack.shuffle = next;
       return next;
@@ -410,16 +444,23 @@ export class SpotifyMediaService {
     return null;
   }
 
-  public async cycleRepeat(): Promise<'off' | 'context' | 'track' | null> {
+  public async cycleRepeat(): Promise<"off" | "context" | "track" | null> {
     const token = await this.getValidToken();
     if (!token || !this.spotifyTrack) return null;
-    const order: Array<'off' | 'context' | 'track'> = ['off', 'context', 'track'];
-    const cur = this.spotifyTrack.repeatState || 'off';
+    const order: Array<"off" | "context" | "track"> = [
+      "off",
+      "context",
+      "track",
+    ];
+    const cur = this.spotifyTrack.repeatState || "off";
     const next = order[(order.indexOf(cur) + 1) % order.length];
-    const res = await fetch(`https://api.spotify.com/v1/me/player/repeat?state=${next}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await fetch(
+      `https://api.spotify.com/v1/me/player/repeat?state=${next}`,
+      {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
     if (res.ok || res.status === 204) {
       this.spotifyTrack.repeatState = next;
       return next;
@@ -433,14 +474,17 @@ export class SpotifyMediaService {
     try {
       const checkRes = await fetch(
         `https://api.spotify.com/v1/me/tracks/contains?ids=${this.currentTrackId}`,
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
       if (!checkRes.ok) return null;
       const [isSaved] = (await checkRes.json()) as boolean[];
-      await fetch(`https://api.spotify.com/v1/me/tracks?ids=${this.currentTrackId}`, {
-        method: isSaved ? 'DELETE' : 'PUT',
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await fetch(
+        `https://api.spotify.com/v1/me/tracks?ids=${this.currentTrackId}`,
+        {
+          method: isSaved ? "DELETE" : "PUT",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       if (this.spotifyTrack) this.spotifyTrack.isLiked = !isSaved;
       return !isSaved;
     } catch {

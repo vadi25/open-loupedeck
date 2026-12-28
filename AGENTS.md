@@ -9,6 +9,7 @@ This file gives any AI coding agent (Antigravity, Claude Code, Codex, Cursor, et
 **OpenLoupe** is an open-source, cross-platform replacement for the discontinued **Loupedeck Live** desktop software, supporting **Windows and macOS** (targeting Loupedeck Live S, Loupedeck Live, Loupedeck CT, and Razer Stream Controller).
 
 Core capabilities:
+
 1. **Direct USB-Serial hardware control** (no legacy Loupedeck app required).
 2. **Strict 5×3 tactile key grid** (Stream-Deck-style discrete `90×90` keys) with crisp **Lucide SVG icons**.
 3. **Real-time Spotify & Media integration**: live album cover art, playback controls, **Spotify Connect speaker picker (Sonos, MacBook, PC, iPhone)**, and **Spotify volume on the lower rotary dial** when in Spotify/Devices pages.
@@ -44,9 +45,10 @@ Core capabilities:
 ## 3. User's Exact Design Preferences & Feedback
 
 Keep these rules front-and-center when iterating:
+
 1. **STRICT 5×3 Key Grid:** Never render freeform multi-key UI or text that crosses physical key dividers. Every key is its own clean `90×90` tactile panel.
 2. **De-"AI Slop" the Visual Design (HIGH PRIORITY NEXT STEP):**
-   - The user explicitly noted: *"the ui on the deck is ok a bit too ai slop."*
+   - The user explicitly noted: _"the ui on the deck is ok a bit too ai slop."_
    - What to improve next: Move away from generic dark-navy + glowing purple/cyan/green SaaS gradients and heavy borders. Shift toward a crisp, intentional, hardware-native aesthetic (e.g., high-contrast matte black `#000000` background so bezels vanish into the hardware, restrained Swiss/Teenage-Engineering/macOS-style typography, clean monochrome + single purposeful accent color per action, bold oversized icons/numbers, minimal clutter per key).
    - **Always show the user a visual preview in a webpage (or rendered PNG) before big UI changes** so they can approve the aesthetic first.
 3. **Icons:** Always use clean vector SVGs (`lucide-static` in `src/renderer/icons.ts`), never emoji or Unicode text glyphs that render as missing-glyph tofu boxes.
@@ -60,6 +62,7 @@ Keep these rules front-and-center when iterating:
 ## 4. Current Status & Next Steps (for macOS Session)
 
 ### Working & Verified on Windows
+
 - `npm run typecheck` and `npm run build` pass with 0 errors.
 - Direct USB-Serial connection, RGB565 blitting, haptics, and LEDs verified on Loupedeck Live S (`COM3`, FW `0.1.4`).
 - 5×3 tactile grid renderer (`src/renderer/grid.ts`) with Lucide SVG icons (`src/renderer/icons.ts`).
@@ -69,8 +72,9 @@ Keep these rules front-and-center when iterating:
 - Built-in MCP Server (12 tools) verified at `http://127.0.0.1:3030/mcp` + stdio bridge at `src/mcp-stdio.ts`.
 
 ### Recommended Next Steps on macOS
+
 1. **Test on macOS hardware:** Run `npm install && npm start`, verify `/dev/tty.usbmodem*` auto-discovery, grant macOS Automation permissions for Spotify & System Events in `src/platform/macos.ts`, and verify album art + Spotify app volume + Master volume.
 2. **Redesign Deck Visual Theme (Remove "AI Slop" Look):**
-   - Pitch 2–3 distinct clean hardware themes in a preview page (e.g., *Matte Hardware Minimal*, *Teenage Engineering / Braun*, *macOS Monochrome Glass*) and apply the user's favorite to `src/renderer/grid.ts` and `studio/`.
+   - Pitch 2–3 distinct clean hardware themes in a preview page (e.g., _Matte Hardware Minimal_, _Teenage Engineering / Braun_, _macOS Monochrome Glass_) and apply the user's favorite to `src/renderer/grid.ts` and `studio/`.
 3. **Link Spotify PKCE OAuth** in Studio and live-test switching playback to **Sonos** speakers + controlling Sonos volume with the lower dial.
 4. **Native v1 Migration Planning:** Once the UX and plugin set feel locked in, port `src/hardware` + `src/platform` + renderer to a native Swift/macOS + Rust/Tauri core for sub-10ms latency and menu-bar/tray residency.

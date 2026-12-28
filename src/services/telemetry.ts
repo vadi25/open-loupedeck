@@ -1,7 +1,7 @@
-import os from 'node:os';
-import si from 'systeminformation';
-import type { PlatformBridge } from '../platform/types.js';
-import type { TelemetrySnapshot } from '../types.js';
+import os from "node:os";
+import si from "systeminformation";
+import type { PlatformBridge } from "../platform/types.js";
+import type { TelemetrySnapshot } from "../types.js";
 
 const HISTORY_LEN = 36;
 
@@ -59,14 +59,14 @@ export class TelemetryService {
         try {
           const gfx = await si.graphics();
           const primary =
-            gfx.controllers.find((c) => typeof c.utilizationGpu === 'number') ??
+            gfx.controllers.find((c) => typeof c.utilizationGpu === "number") ??
             gfx.controllers[0];
           if (primary) {
             gpuName = primary.model || primary.name || null;
-            if (typeof primary.utilizationGpu === 'number') {
+            if (typeof primary.utilizationGpu === "number") {
               gpuPct = Math.round(primary.utilizationGpu);
             }
-            if (typeof primary.temperatureGpu === 'number') {
+            if (typeof primary.temperatureGpu === "number") {
               gpuTemp = Math.round(primary.temperatureGpu);
             }
           }

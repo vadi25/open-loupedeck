@@ -9,12 +9,18 @@
     "open-loupedeck-mcp": "dist/mcp-stdio.js"
   },
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "start": "tsx src/index.ts",
-    "mcp": "tsx src/mcp-stdio.ts",
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "mcp": "bun src/mcp-stdio.ts",
     "build": "tsc",
-    "typecheck": "tsc --noEmit",
-    "test:hw": "tsx src/hardware/test-device.ts"
+    "lint": "bun lint --no-script",
+    "lint:fix": "bun lint --no-script --fix",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "typecheck": "bun check --no-script",
+    "test": "bun test",
+    "test:hw": "bun src/hardware/test-device.ts",
+    "check": "bun check --no-script && bun lint --no-script && bun fmt --no-script --check && bun test"
   },
   "keywords": [
     "loupedeck",
@@ -42,7 +48,6 @@
     "@types/express": "^5.0.1",
     "@types/node": "^22.15.0",
     "@types/ws": "^8.18.1",
-    "tsx": "^4.19.3",
     "typescript": "^5.8.3"
   }
 }

@@ -23,41 +23,49 @@ An open-source, cross-platform replacement for the discontinued **Loupedeck Live
 ## Quick Start
 
 ### Windows
+
 Close legacy `Loupedeck2.exe` (it locks the COM port), then run:
+
 ```bat
 start-windows.cmd
 ```
+
 Or:
+
 ```bash
 npm install
 npm start
 ```
 
 ### macOS (MacBook)
+
 See [docs/MACOS_HANDOFF.md](./docs/MACOS_HANDOFF.md), or run:
+
 ```bash
 npm install
 chmod +x start-macos.sh
 ./start-macos.sh
 ```
+
 Open **http://localhost:3030** for Companion Studio.
 
 ---
 
 ## Hardware Controls (Loupedeck Live S)
 
-| Control | Action |
-|---|---|
-| **Top Dial (`knobTL`) Rotate / Press** | Master System Volume / Master Mute (all pages) |
+| Control                                  | Action                                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Top Dial (`knobTL`) Rotate / Press**   | Master System Volume / Master Mute (all pages)                                                    |
 | **Lower Dial (`knobCL`) Rotate / Press** | **Spotify Volume** (on Spotify & Devices pages) or **Deck Brightness** (other pages) / Play-Pause |
-| **Physical Buttons `0 / 1 / 2 / 3`** | Jump to `Home / Spotify / Agents / System` (During Approval: `0` = Reject, `3` = Approve) |
-| **Swipe Left / Right** | Cycle 5×3 pages |
+| **Physical Buttons `0 / 1 / 2 / 3`**     | Jump to `Home / Spotify / Agents / System` (During Approval: `0` = Reject, `3` = Approve)         |
+| **Swipe Left / Right**                   | Cycle 5×3 pages                                                                                   |
 
 ---
 
 ## MCP Configuration
 
 ### Streamable HTTP (Recommended)
+
 ```json
 {
   "mcpServers": {
@@ -69,6 +77,7 @@ Open **http://localhost:3030** for Companion Studio.
 ```
 
 ### Stdio Bridge
+
 ```json
 {
   "mcpServers": {
@@ -83,4 +92,5 @@ Open **http://localhost:3030** for Companion Studio.
 ---
 
 ## License
+
 MIT

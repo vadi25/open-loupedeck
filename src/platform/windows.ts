@@ -1,10 +1,10 @@
-import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import readline from 'node:readline';
-import type { ActiveWindowInfo, MediaTrack } from '../types.js';
-import type { PlatformBridge, VolumeInfo } from './types.js';
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import readline from "node:readline";
+import type { ActiveWindowInfo, MediaTrack } from "../types.js";
+import type { PlatformBridge, VolumeInfo } from "./types.js";
 
 const PS_HELPER_SCRIPT = `
 $ErrorActionPreference = 'SilentlyContinue'
@@ -459,11 +459,11 @@ while ($true) {
 export class WindowsPlatformBridge implements PlatformBridge {
   private proc: ChildProcessWithoutNullStreams | null = null;
   private pollTimer: NodeJS.Timeout | null = null;
-  private scriptPath = path.join(os.tmpdir(), 'open-loupedeck-win-bridge.ps1');
+  private scriptPath = path.join(os.tmpdir(), "open-loupedeck-win-bridge.ps1");
   private ready = false;
   private activeWindow: ActiveWindowInfo = {
-    appName: '',
-    title: '',
+    appName: "",
+    title: "",
     pid: 0,
     updatedAt: Date.now(),
   };
@@ -471,37 +471,37 @@ export class WindowsPlatformBridge implements PlatformBridge {
   private spotifyAppVolume: number | null = null;
   private media: MediaTrack = {
     isPlaying: false,
-    title: '',
-    artist: '',
-    album: '',
-    source: 'none',
+    title: "",
+    artist: "",
+    album: "",
+    source: "none",
     positionMs: 0,
     durationMs: 0,
     spotifyVolume: 80,
     updatedAt: Date.now(),
   };
-  private cachedArtworkKey = '';
+  private cachedArtworkKey = "";
   private cachedArtworkDataUrl: string | undefined;
 
   public async start(): Promise<void> {
-    fs.writeFileSync(this.scriptPath, PS_HELPER_SCRIPT, 'utf8');
+    fs.writeFileSync(this.scriptPath, PS_HELPER_SCRIPT, "utf8");
 
     this.proc = spawn(
-      'powershell.exe',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', this.scriptPath],
-      { stdio: ['pipe', 'pipe', 'pipe'] }
+      "powershell.exe",
+      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", this.scriptPath],
+      { stdio: ["pipe", "pipe", "pipe"] },
     );
 
     const rl = readline.createInterface({ input: this.proc.stdout });
-    rl.on('line', (line) => {
+    rl.on("line", (line) => {
       const trimmed = line.trim();
-      if (!trimmed.startsWith('{')) return;
+      if (!trimmed.startsWith("{")) return;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg.type === 'ready') {
+        if (msg.type === "ready") {
           this.ready = true;
-          this.sendCmd('poll');
-        } else if (msg.type === 'state') {
+          this.sendCmd("poll");
+        } else if (msg.type === "state") {
           this.handleState(msg);
         }
       } catch {
@@ -509,18 +509,18 @@ export class WindowsPlatformBridge implements PlatformBridge {
       }
     });
 
-    this.proc.stderr.on('data', (chunk) => {
+    this.proc.stderr.on("data", (chunk) => {
       const text = chunk.toString().trim();
-      if (text) console.warn('[win-bridge]', text);
+      if (text) console.warn("[win-bridge]", text);
     });
 
-    this.proc.on('exit', () => {
+    this.proc.on("exit", () => {
       this.ready = false;
       this.proc = null;
     });
 
     this.pollTimer = setInterval(() => {
-      if (this.ready) this.sendCmd('poll');
+      if (this.ready) this.sendCmd("poll");
     }, 900);
   }
 
@@ -528,24 +528,27 @@ export class WindowsPlatformBridge implements PlatformBridge {
     const now = Date.now();
     if (msg.window) {
       this.activeWindow = {
-        appName: msg.window.appName || '',
-        title: msg.window.title || '',
+        appName: msg.window.appName || "",
+        title: msg.window.title || "",
         pid: Number(msg.window.pid) || 0,
         updatedAt: now,
       };
     }
-    if (typeof msg.volume === 'number') {
+    if (typeof msg.volume === "number") {
       this.volume = {
         volume: Math.max(0, Math.min(100, msg.volume)),
         muted: Boolean(msg.muted),
       };
     }
-    if (typeof msg.spotifyAppVolume === 'number' && msg.spotifyAppVolume >= 0) {
+    if (typeof msg.spotifyAppVolume === "number" && msg.spotifyAppVolume >= 0) {
       this.spotifyAppVolume = Math.max(0, Math.min(100, msg.spotifyAppVolume));
     }
     if (msg.media) {
       if (msg.media.hasMedia) {
-        if (msg.media.artworkKey && msg.media.artworkKey !== this.cachedArtworkKey) {
+        if (
+          msg.media.artworkKey &&
+          msg.media.artworkKey !== this.cachedArtworkKey
+        ) {
           this.cachedArtworkKey = msg.media.artworkKey;
           this.cachedArtworkDataUrl = msg.media.artworkBase64 || undefined;
         } else if (msg.media.artworkBase64) {
@@ -553,11 +556,11 @@ export class WindowsPlatformBridge implements PlatformBridge {
         }
         this.media = {
           isPlaying: Boolean(msg.media.isPlaying),
-          title: msg.media.title || '',
-          artist: msg.media.artist || '',
-          album: msg.media.album || '',
-          source: 'smtc',
-          sourceApp: msg.media.sourceApp || '',
+          title: msg.media.title || "",
+          artist: msg.media.artist || "",
+          album: msg.media.album || "",
+          source: "smtc",
+          sourceApp: msg.media.sourceApp || "",
           positionMs: Number(msg.media.positionMs) || 0,
           durationMs: Number(msg.media.durationMs) || 0,
           artworkDataUrl: this.cachedArtworkDataUrl,
@@ -568,10 +571,10 @@ export class WindowsPlatformBridge implements PlatformBridge {
       } else {
         this.media = {
           isPlaying: false,
-          title: '',
-          artist: '',
-          album: '',
-          source: 'none',
+          title: "",
+          artist: "",
+          album: "",
+          source: "none",
           positionMs: 0,
           durationMs: 0,
           spotifyVolume: this.spotifyAppVolume ?? this.volume.volume,
@@ -583,7 +586,7 @@ export class WindowsPlatformBridge implements PlatformBridge {
 
   private sendCmd(cmd: string): void {
     if (this.proc && !this.proc.killed && this.proc.stdin.writable) {
-      this.proc.stdin.write(cmd + '\n');
+      this.proc.stdin.write(cmd + "\n");
     }
   }
 
@@ -612,7 +615,7 @@ export class WindowsPlatformBridge implements PlatformBridge {
 
   public async toggleMute(): Promise<VolumeInfo> {
     this.volume = { ...this.volume, muted: !this.volume.muted };
-    this.sendCmd('togglemute');
+    this.sendCmd("togglemute");
     return this.volume;
   }
 
@@ -633,15 +636,15 @@ export class WindowsPlatformBridge implements PlatformBridge {
   }
 
   public async mediaPlayPause(): Promise<void> {
-    this.sendCmd('playpause');
+    this.sendCmd("playpause");
   }
 
   public async mediaNext(): Promise<void> {
-    this.sendCmd('next');
+    this.sendCmd("next");
   }
 
   public async mediaPrevious(): Promise<void> {
-    this.sendCmd('prev');
+    this.sendCmd("prev");
   }
 
   public async focusApp(appNameOrTitle: string): Promise<boolean> {
@@ -654,7 +657,7 @@ export class WindowsPlatformBridge implements PlatformBridge {
       clearInterval(this.pollTimer);
       this.pollTimer = null;
     }
-    this.sendCmd('quit');
+    this.sendCmd("quit");
     if (this.proc) {
       this.proc.kill();
       this.proc = null;

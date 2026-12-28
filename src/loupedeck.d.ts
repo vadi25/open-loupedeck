@@ -1,4 +1,4 @@
-declare module 'loupedeck' {
+declare module "loupedeck" {
   export const HAPTIC: Record<string, number>;
   export function discover(args?: Record<string, any>): Promise<any>;
   export class LoupedeckDevice {

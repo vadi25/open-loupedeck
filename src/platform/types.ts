@@ -1,4 +1,4 @@
-import type { ActiveWindowInfo, MediaTrack } from '../types.js';
+import type { ActiveWindowInfo, MediaTrack } from "../types.js";
 
 export interface VolumeInfo {
   volume: number; // 0..100

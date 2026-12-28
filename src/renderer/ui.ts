@@ -1,5 +1,11 @@
-import { createCanvas, loadImage, type Canvas, type Image, type SKRSContext2D } from '@napi-rs/canvas';
-import type { AgentStatus, PageId } from '../types.js';
+import {
+  createCanvas,
+  loadImage,
+  type Canvas,
+  type Image,
+  type SKRSContext2D,
+} from "@napi-rs/canvas";
+import type { AgentStatus, PageId } from "../types.js";
 
 export const CANVAS_W = 480;
 export const CANVAS_H = 270;
@@ -17,20 +23,20 @@ export interface TouchZone {
 }
 
 export const STATUS_COLORS: Record<AgentStatus, string> = {
-  idle: '#64748B',
-  thinking: '#A855F7',
-  coding: '#38BDF8',
-  running: '#22D3EE',
-  waiting: '#F59E0B',
-  done: '#10B981',
-  error: '#EF4444',
+  idle: "#64748B",
+  thinking: "#A855F7",
+  coding: "#38BDF8",
+  running: "#22D3EE",
+  waiting: "#F59E0B",
+  done: "#10B981",
+  error: "#EF4444",
 };
 
 export const PAGE_ACCENTS: Record<PageId, string> = {
-  home: '#8B5CF6',
-  spotify: '#1DB954',
-  agents: '#A855F7',
-  telemetry: '#06B6D4',
+  home: "#8B5CF6",
+  spotify: "#1DB954",
+  agents: "#A855F7",
+  telemetry: "#06B6D4",
 };
 
 export function roundRectPath(
@@ -39,7 +45,7 @@ export function roundRectPath(
   y: number,
   w: number,
   h: number,
-  r: number
+  r: number,
 ): void {
   const radius = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
@@ -62,7 +68,7 @@ export function fillRoundedRect(
   w: number,
   h: number,
   r: number,
-  fill: string | CanvasGradient
+  fill: string | CanvasGradient,
 ): void {
   roundRectPath(ctx, x, y, w, h, r);
   ctx.fillStyle = fill as any;
@@ -77,7 +83,7 @@ export function strokeRoundedRect(
   h: number,
   r: number,
   stroke: string,
-  lineWidth = 1.5
+  lineWidth = 1.5,
 ): void {
   roundRectPath(ctx, x, y, w, h, r);
   ctx.strokeStyle = stroke;
@@ -85,31 +91,35 @@ export function strokeRoundedRect(
   ctx.stroke();
 }
 
-export function truncateText(ctx: SKRSContext2D, text: string, maxWidth: number): string {
-  if (!text) return '';
+export function truncateText(
+  ctx: SKRSContext2D,
+  text: string,
+  maxWidth: number,
+): string {
+  if (!text) return "";
   if (ctx.measureText(text).width <= maxWidth) return text;
   let lo = 0;
   let hi = text.length;
   while (lo < hi) {
     const mid = Math.ceil((lo + hi) / 2);
-    if (ctx.measureText(text.slice(0, mid) + '…').width <= maxWidth) {
+    if (ctx.measureText(text.slice(0, mid) + "…").width <= maxWidth) {
       lo = mid;
     } else {
       hi = mid - 1;
     }
   }
-  return text.slice(0, Math.max(0, lo)) + '…';
+  return text.slice(0, Math.max(0, lo)) + "…";
 }
 
 export function wrapText(
   ctx: SKRSContext2D,
   text: string,
   maxWidth: number,
-  maxLines: number
+  maxLines: number,
 ): string[] {
-  const words = (text || '').split(/\s+/).filter(Boolean);
+  const words = (text || "").split(/\s+/).filter(Boolean);
   const lines: string[] = [];
-  let current = '';
+  let current = "";
   for (const word of words) {
     const candidate = current ? `${current} ${word}` : word;
     if (ctx.measureText(candidate).width <= maxWidth) {
@@ -130,7 +140,7 @@ export function formatMs(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(totalSec / 60);
   const s = totalSec % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 export function drawSparkline(
@@ -141,7 +151,7 @@ export function drawSparkline(
   w: number,
   h: number,
   color: string,
-  fillAlpha = 0.2
+  fillAlpha = 0.2,
 ): void {
   if (values.length < 2) return;
   ctx.save();
@@ -170,7 +180,7 @@ export function drawSparkline(
 }
 
 export function hexWithAlpha(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '');
+  const clean = hex.replace("#", "");
   const r = parseInt(clean.slice(0, 2), 16) || 0;
   const g = parseInt(clean.slice(2, 4), 16) || 0;
   const b = parseInt(clean.slice(4, 6), 16) || 0;
@@ -178,7 +188,13 @@ export function hexWithAlpha(hex: string, alpha: number): string {
 }
 
 /** Crisp vector media & UI icons (zero font glyph dependency on Windows/macOS) */
-export function drawPlayIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+export function drawPlayIcon(
+  ctx: SKRSContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  color: string,
+): void {
   ctx.save();
   ctx.fillStyle = color;
   ctx.beginPath();
@@ -190,7 +206,13 @@ export function drawPlayIcon(ctx: SKRSContext2D, cx: number, cy: number, size: n
   ctx.restore();
 }
 
-export function drawPauseIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+export function drawPauseIcon(
+  ctx: SKRSContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  color: string,
+): void {
   ctx.save();
   ctx.fillStyle = color;
   const bw = size * 0.28;
@@ -206,12 +228,12 @@ export function drawSkipIcon(
   cx: number,
   cy: number,
   size: number,
-  dir: 'prev' | 'next',
-  color: string
+  dir: "prev" | "next",
+  color: string,
 ): void {
   ctx.save();
   ctx.fillStyle = color;
-  const s = dir === 'next' ? 1 : -1;
+  const s = dir === "next" ? 1 : -1;
   // Triangle
   ctx.beginPath();
   ctx.moveTo(cx - s * size * 0.42, cy - size * 0.44);
@@ -222,18 +244,24 @@ export function drawSkipIcon(
   // End bar
   const barW = size * 0.18;
   const barH = size * 0.84;
-  const barX = dir === 'next' ? cx + size * 0.26 : cx - size * 0.26 - barW;
+  const barX = dir === "next" ? cx + size * 0.26 : cx - size * 0.26 - barW;
   fillRoundedRect(ctx, barX, cy - barH / 2, barW, barH, 1, color);
   ctx.restore();
 }
 
-export function drawMusicNoteIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+export function drawMusicNoteIcon(
+  ctx: SKRSContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  color: string,
+): void {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = Math.max(2, size * 0.11);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
   const r = size * 0.16;
   // Two stems + beam
   const x1 = cx - size * 0.2;
@@ -264,14 +292,28 @@ export function drawHeartIcon(
   cy: number,
   size: number,
   filled: boolean,
-  color: string
+  color: string,
 ): void {
   ctx.save();
   const s = size * 0.48;
   ctx.beginPath();
   ctx.moveTo(cx, cy + s * 0.8);
-  ctx.bezierCurveTo(cx - s * 1.3, cy + s * 0.1, cx - s * 1.1, cy - s * 0.95, cx, cy - s * 0.3);
-  ctx.bezierCurveTo(cx + s * 1.1, cy - s * 0.95, cx + s * 1.3, cy + s * 0.1, cx, cy + s * 0.8);
+  ctx.bezierCurveTo(
+    cx - s * 1.3,
+    cy + s * 0.1,
+    cx - s * 1.1,
+    cy - s * 0.95,
+    cx,
+    cy - s * 0.3,
+  );
+  ctx.bezierCurveTo(
+    cx + s * 1.1,
+    cy - s * 0.95,
+    cx + s * 1.3,
+    cy + s * 0.1,
+    cx,
+    cy + s * 0.8,
+  );
   ctx.closePath();
   if (filled) {
     ctx.fillStyle = color;
@@ -284,12 +326,18 @@ export function drawHeartIcon(
   ctx.restore();
 }
 
-export function drawCheckIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+export function drawCheckIcon(
+  ctx: SKRSContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  color: string,
+): void {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
   ctx.beginPath();
   ctx.moveTo(cx - size * 0.42, cy);
   ctx.lineTo(cx - size * 0.1, cy + size * 0.34);
@@ -298,11 +346,17 @@ export function drawCheckIcon(ctx: SKRSContext2D, cx: number, cy: number, size: 
   ctx.restore();
 }
 
-export function drawCrossIcon(ctx: SKRSContext2D, cx: number, cy: number, size: number, color: string): void {
+export function drawCrossIcon(
+  ctx: SKRSContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  color: string,
+): void {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
+  ctx.lineCap = "round";
   const r = size * 0.34;
   ctx.beginPath();
   ctx.moveTo(cx - r, cy - r);
@@ -318,13 +372,13 @@ export function drawTopBar(
   activePage: PageId,
   pageLocked: boolean,
   activeAppName: string,
-  zones: TouchZone[]
+  zones: TouchZone[],
 ): void {
   const tabs: Array<{ id: PageId; label: string }> = [
-    { id: 'home', label: 'HOME' },
-    { id: 'spotify', label: 'MUSIC' },
-    { id: 'agents', label: 'AGENTS' },
-    { id: 'telemetry', label: 'SYS' },
+    { id: "home", label: "HOME" },
+    { id: "spotify", label: "MUSIC" },
+    { id: "agents", label: "AGENTS" },
+    { id: "telemetry", label: "SYS" },
   ];
 
   let tx = SAFE_X;
@@ -332,7 +386,7 @@ export function drawTopBar(
   const th = 22;
 
   for (const tab of tabs) {
-    const tw = tab.id === 'agents' ? 68 : tab.id === 'spotify' ? 60 : 54;
+    const tw = tab.id === "agents" ? 68 : tab.id === "spotify" ? 60 : 54;
     const active = tab.id === activePage;
     fillRoundedRect(
       ctx,
@@ -341,12 +395,14 @@ export function drawTopBar(
       tw,
       th,
       6,
-      active ? PAGE_ACCENTS[tab.id] : 'rgba(255,255,255,0.08)'
+      active ? PAGE_ACCENTS[tab.id] : "rgba(255,255,255,0.08)",
     );
-    ctx.fillStyle = active ? '#FFFFFF' : '#94A3B8';
-    ctx.font = active ? 'bold 11px "Segoe UI", sans-serif' : '600 11px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.fillStyle = active ? "#FFFFFF" : "#94A3B8";
+    ctx.font = active
+      ? 'bold 11px "Segoe UI", sans-serif'
+      : '600 11px "Segoe UI", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillText(tab.label, tx + tw / 2, ty + th / 2 + 0.5);
 
     zones.push({
@@ -355,7 +411,7 @@ export function drawTopBar(
       y: 0,
       w: tw,
       h: 34,
-      action: 'page',
+      action: "page",
       payload: tab.id,
     });
     tx += tw + 6;
@@ -374,32 +430,36 @@ export function drawTopBar(
     lockW,
     th,
     6,
-    pageLocked ? 'rgba(245, 158, 11, 0.25)' : 'rgba(255,255,255,0.08)'
+    pageLocked ? "rgba(245, 158, 11, 0.25)" : "rgba(255,255,255,0.08)",
   );
   if (pageLocked) {
-    strokeRoundedRect(ctx, lockX, ty, lockW, th, 6, '#F59E0B', 1);
+    strokeRoundedRect(ctx, lockX, ty, lockW, th, 6, "#F59E0B", 1);
   }
-  ctx.fillStyle = pageLocked ? '#FBBF24' : '#94A3B8';
+  ctx.fillStyle = pageLocked ? "#FBBF24" : "#94A3B8";
   ctx.font = 'bold 10px "Segoe UI", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(pageLocked ? 'LOCK' : 'AUTO', lockX + lockW / 2, ty + th / 2 + 0.5);
+  ctx.textAlign = "center";
+  ctx.fillText(
+    pageLocked ? "LOCK" : "AUTO",
+    lockX + lockW / 2,
+    ty + th / 2 + 0.5,
+  );
   zones.push({
-    id: 'toggle-lock',
+    id: "toggle-lock",
     x: lockX - 4,
     y: 0,
     w: lockW + 8,
     h: 34,
-    action: 'toggle-lock',
+    action: "toggle-lock",
   });
 
   // Clock + active app name
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#E2E8F0';
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#E2E8F0";
   ctx.font = 'bold 12px "Segoe UI", sans-serif';
   ctx.fillText(timeStr, lockX - 8, ty + th / 2 + 0.5);
 
   if (activeAppName) {
-    ctx.fillStyle = '#64748B';
+    ctx.fillStyle = "#64748B";
     ctx.font = '600 10px "Segoe UI", sans-serif';
     const appClip = truncateText(ctx, activeAppName, 76);
     ctx.fillText(appClip, lockX - 48, ty + th / 2 + 0.5);
@@ -408,12 +468,15 @@ export function drawTopBar(
 
 /** Caches decoded artwork Image + pre-blurred full-screen ambient backdrop */
 export class ArtworkCache {
-  private lastKey = '';
+  private lastKey = "";
   private coverImg: Image | null = null;
   private blurredBg: Canvas | null = null;
-  private loadingKey = '';
+  private loadingKey = "";
 
-  public getCover(dataUrl?: string, key?: string): {
+  public getCover(
+    dataUrl?: string,
+    key?: string,
+  ): {
     cover: Image | null;
     blurredBg: Canvas | null;
   } {
@@ -433,24 +496,24 @@ export class ArtworkCache {
 
   private async decode(dataUrl: string, key: string): Promise<void> {
     try {
-      const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      const buf = Buffer.from(base64, 'base64');
+      const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+      const buf = Buffer.from(base64, "base64");
       const img = await loadImage(buf);
 
       // Build soft ambient blurred background by downscaling to 32x18 then upscaling smoothly
       const tiny = createCanvas(28, 16);
-      const tctx = tiny.getContext('2d');
+      const tctx = tiny.getContext("2d");
       tctx.drawImage(img, 0, 0, 28, 16);
 
       const bg = createCanvas(CANVAS_W, CANVAS_H);
-      const bctx = bg.getContext('2d');
+      const bctx = bg.getContext("2d");
       bctx.imageSmoothingEnabled = true;
       bctx.drawImage(tiny, -20, -20, CANVAS_W + 40, CANVAS_H + 40);
       // Dark atmospheric scrim so typography stays super crisp
       const grad = bctx.createLinearGradient(0, 0, CANVAS_W, CANVAS_H);
-      grad.addColorStop(0, 'rgba(9, 13, 24, 0.72)');
-      grad.addColorStop(0.55, 'rgba(9, 13, 24, 0.78)');
-      grad.addColorStop(1, 'rgba(9, 13, 24, 0.88)');
+      grad.addColorStop(0, "rgba(9, 13, 24, 0.72)");
+      grad.addColorStop(0.55, "rgba(9, 13, 24, 0.78)");
+      grad.addColorStop(1, "rgba(9, 13, 24, 0.88)");
       bctx.fillStyle = grad;
       bctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 

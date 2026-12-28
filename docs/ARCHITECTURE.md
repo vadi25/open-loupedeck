@@ -67,20 +67,20 @@ open-loupedeck/
 
 Available at **`POST http://127.0.0.1:3030/mcp`** (Streamable HTTP) or via **`npx tsx src/mcp-stdio.ts`** (stdio):
 
-| Tool | Purpose |
-|---|---|
-| `deck_list_layout` | Inspect all 5×3 pages, 15 key slots per page, and Spotify Connect devices |
-| `deck_set_key` | Add/edit any key slot (`0..14`) with `kind`, `label`, `subtitle`, Lucide `icon`, `color`, `params` |
-| `deck_remove_key` | Clear any key slot (`0..14`) back to `empty` |
-| `deck_add_page` | Create or update a custom 5×3 page (`ledColor`, `dial2Mode`) |
-| `deck_remove_page` | Delete a custom page |
-| `deck_spotify_devices` | List Spotify Connect speakers (Sonos, PC, MacBook) or transfer playback by name/ID |
-| `deck_update_agent` | Push/update a live AI agent status key (`idle`, `thinking`, `coding`, `running`, `waiting`, `done`, `error`) |
-| `deck_request_approval` | Take over the Loupedeck grid with a tactile Approve/Reject confirmation + haptic buzz; resolves when tapped |
-| `deck_render_card` | Show a temporary status/notification card across the center keys |
-| `deck_notify` | Trigger haptic vibration + center-key HUD toast |
-| `deck_set_page` | Switch active page or customize physical RGB button LED colors (`0..3`) |
-| `deck_get_state` | Read full device, Spotify, telemetry, and agent state |
+| Tool                    | Purpose                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `deck_list_layout`      | Inspect all 5×3 pages, 15 key slots per page, and Spotify Connect devices                                    |
+| `deck_set_key`          | Add/edit any key slot (`0..14`) with `kind`, `label`, `subtitle`, Lucide `icon`, `color`, `params`           |
+| `deck_remove_key`       | Clear any key slot (`0..14`) back to `empty`                                                                 |
+| `deck_add_page`         | Create or update a custom 5×3 page (`ledColor`, `dial2Mode`)                                                 |
+| `deck_remove_page`      | Delete a custom page                                                                                         |
+| `deck_spotify_devices`  | List Spotify Connect speakers (Sonos, PC, MacBook) or transfer playback by name/ID                           |
+| `deck_update_agent`     | Push/update a live AI agent status key (`idle`, `thinking`, `coding`, `running`, `waiting`, `done`, `error`) |
+| `deck_request_approval` | Take over the Loupedeck grid with a tactile Approve/Reject confirmation + haptic buzz; resolves when tapped  |
+| `deck_render_card`      | Show a temporary status/notification card across the center keys                                             |
+| `deck_notify`           | Trigger haptic vibration + center-key HUD toast                                                              |
+| `deck_set_page`         | Switch active page or customize physical RGB button LED colors (`0..3`)                                      |
+| `deck_get_state`        | Read full device, Spotify, telemetry, and agent state                                                        |
 
 ---
 

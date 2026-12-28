@@ -1,5 +1,5 @@
-import type { ConfigStore } from '../config/store.js';
-import type { ActiveWindowInfo, AutoSwitchRule, PageId } from '../types.js';
+import type { ConfigStore } from "../config/store.js";
+import type { ActiveWindowInfo, AutoSwitchRule, PageId } from "../types.js";
 
 export interface ContextMatch {
   rule: AutoSwitchRule;
@@ -9,7 +9,7 @@ export interface ContextMatch {
 
 export class ContextSwitchService {
   private lastMatchedRuleId: string | null = null;
-  private lastAppSignature = '';
+  private lastAppSignature = "";
 
   constructor(private readonly configStore: ConfigStore) {}
 
@@ -26,7 +26,7 @@ export class ContextSwitchService {
     for (const rule of cfg.autoSwitchRules) {
       if (!rule.enabled || !rule.pattern.trim()) continue;
       try {
-        const rx = new RegExp(rule.pattern, 'i');
+        const rx = new RegExp(rule.pattern, "i");
         if (rx.test(haystack)) {
           if (rule.id === this.lastMatchedRuleId) return null;
           this.lastMatchedRuleId = rule.id;
@@ -55,6 +55,6 @@ export class ContextSwitchService {
 
   public resetLastMatch(): void {
     this.lastMatchedRuleId = null;
-    this.lastAppSignature = '';
+    this.lastAppSignature = "";
   }
 }

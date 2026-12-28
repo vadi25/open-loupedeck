@@ -1,0 +1,5 @@
+[lint]
+ignorePatterns = ["dist/**", "node_modules/**"]
+
+[fmt]
+ignorePatterns = ["dist/**", "node_modules/**", ".github/**"]

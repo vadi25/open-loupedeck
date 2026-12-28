@@ -1,51 +1,46 @@
-export type BuiltinPageId = 'home' | 'spotify' | 'devices' | 'agents' | 'telemetry';
+export type BuiltinPageId =
+  "home" | "spotify" | "devices" | "agents" | "telemetry";
 export type PageId = string;
 
 export type AgentStatus =
-  | 'idle'
-  | 'thinking'
-  | 'coding'
-  | 'running'
-  | 'waiting'
-  | 'done'
-  | 'error';
+  "idle" | "thinking" | "coding" | "running" | "waiting" | "done" | "error";
 
 export type KeyKind =
-  | 'empty'
-  | 'album-art'
-  | 'now-playing'
-  | 'media-progress'
-  | 'media-playpause'
-  | 'media-next'
-  | 'media-prev'
-  | 'media-like'
-  | 'media-shuffle'
-  | 'media-repeat'
-  | 'media-seek'
-  | 'spotify-device-active'
-  | 'spotify-device-slot'
-  | 'spotify-devices-refresh'
-  | 'spotify-vol'
-  | 'spotify-vol-step'
-  | 'agent-slot'
-  | 'agents-summary'
-  | 'agents-clear'
-  | 'agents-test-approval'
-  | 'mcp-status'
-  | 'telemetry-cpu'
-  | 'telemetry-ram'
-  | 'telemetry-gpu'
-  | 'clock'
-  | 'active-app'
-  | 'volume-mute'
-  | 'volume-step'
-  | 'brightness-step'
-  | 'auto-lock'
-  | 'haptics-toggle'
-  | 'nav-page'
-  | 'open-url'
-  | 'run-command'
-  | 'webhook';
+  | "empty"
+  | "album-art"
+  | "now-playing"
+  | "media-progress"
+  | "media-playpause"
+  | "media-next"
+  | "media-prev"
+  | "media-like"
+  | "media-shuffle"
+  | "media-repeat"
+  | "media-seek"
+  | "spotify-device-active"
+  | "spotify-device-slot"
+  | "spotify-devices-refresh"
+  | "spotify-vol"
+  | "spotify-vol-step"
+  | "agent-slot"
+  | "agents-summary"
+  | "agents-clear"
+  | "agents-test-approval"
+  | "mcp-status"
+  | "telemetry-cpu"
+  | "telemetry-ram"
+  | "telemetry-gpu"
+  | "clock"
+  | "active-app"
+  | "volume-mute"
+  | "volume-step"
+  | "brightness-step"
+  | "auto-lock"
+  | "haptics-toggle"
+  | "nav-page"
+  | "open-url"
+  | "run-command"
+  | "webhook";
 
 export interface KeySlotConfig {
   kind: KeyKind;
@@ -63,7 +58,7 @@ export interface DeckPageConfig {
   id: PageId;
   name: string;
   ledColor: string;
-  dial2Mode: 'brightness' | 'spotify-volume';
+  dial2Mode: "brightness" | "spotify-volume";
   /** Exactly 15 keys for the 5x3 Loupedeck Live S grid (row-major: 0..4 row 0, 5..9 row 1, 10..14 row 2) */
   keys: KeySlotConfig[];
 }
@@ -88,7 +83,7 @@ export interface AgentInfo {
   tokens?: number;
   model?: string;
   updatedAt: number;
-  source: 'mcp' | 'api' | 'process';
+  source: "mcp" | "api" | "process";
 }
 
 export interface ApprovalRequest {
@@ -116,7 +111,7 @@ export interface MediaTrack {
   title: string;
   artist: string;
   album: string;
-  source: 'smtc' | 'applescript' | 'spotify-api' | 'none';
+  source: "smtc" | "applescript" | "spotify-api" | "none";
   sourceApp?: string;
   positionMs: number;
   durationMs: number;
@@ -125,7 +120,7 @@ export interface MediaTrack {
   accentColor?: string;
   isLiked?: boolean;
   shuffle?: boolean;
-  repeatState?: 'off' | 'track' | 'context';
+  repeatState?: "off" | "track" | "context";
   deviceName?: string;
   deviceId?: string;
   spotifyVolume: number; // 0..100 (Spotify Connect device volume OR Spotify.exe app mixer volume)
@@ -166,7 +161,7 @@ export interface AutoSwitchRule {
 }
 
 export interface HudOverlay {
-  kind: 'volume' | 'spotify-volume' | 'brightness' | 'toast' | 'agent-alert';
+  kind: "volume" | "spotify-volume" | "brightness" | "toast" | "agent-alert";
   title: string;
   subtitle?: string;
   value?: number;
@@ -176,7 +171,7 @@ export interface HudOverlay {
 
 export interface DeviceInfo {
   connected: boolean;
-  mode: 'hardware' | 'virtual';
+  mode: "hardware" | "virtual";
   model: string;
   productId?: string;
   serialPath?: string;
@@ -219,17 +214,19 @@ export interface DeckSnapshot {
   customCard: CustomCard | null;
   ledColors: Record<string, string>;
   pages: DeckPageConfig[];
-  config: Omit<OpenLoupeConfig, 'spotifyTokens'> & { spotifyConnected: boolean };
+  config: Omit<OpenLoupeConfig, "spotifyTokens"> & {
+    spotifyConnected: boolean;
+  };
   platform: NodeJS.Platform;
   serverPort: number;
 }
 
 export type HardwareEvent =
-  | { type: 'connect'; device: DeviceInfo }
-  | { type: 'disconnect' }
-  | { type: 'down'; id: string }
-  | { type: 'up'; id: string }
-  | { type: 'rotate'; id: string; delta: number }
-  | { type: 'touchstart'; x: number; y: number; keyIndex?: number }
-  | { type: 'touchmove'; x: number; y: number }
-  | { type: 'touchend'; x: number; y: number };
+  | { type: "connect"; device: DeviceInfo }
+  | { type: "disconnect" }
+  | { type: "down"; id: string }
+  | { type: "up"; id: string }
+  | { type: "rotate"; id: string; delta: number }
+  | { type: "touchstart"; x: number; y: number; keyIndex?: number }
+  | { type: "touchmove"; x: number; y: number }
+  | { type: "touchend"; x: number; y: number };
