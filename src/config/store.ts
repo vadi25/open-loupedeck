@@ -1,39 +1,45 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import type { DeckPageConfig, KeySlotConfig, OpenLoupeConfig, PageId } from '../types.js';
-import { createDefaultPages, padKeys15 } from './defaults.js';
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import type {
+  DeckPageConfig,
+  KeySlotConfig,
+  OpenLoupeConfig,
+  PageId,
+} from "../types.js";
+import { createDefaultPages, padKeys15 } from "./defaults.js";
 
-const CONFIG_DIR = path.join(os.homedir(), '.open-loupedeck');
-const CONFIG_PATH = path.join(CONFIG_DIR, 'config.json');
+const CONFIG_DIR = path.join(os.homedir(), ".open-loupedeck");
+const CONFIG_PATH = path.join(CONFIG_DIR, "config.json");
 
 export function createDefaultConfig(): OpenLoupeConfig {
   return {
     brightness: 0.85,
     hapticsEnabled: true,
     autoSwitchEnabled: true,
-    defaultPage: 'home',
-    spotifyClientId: '',
+    defaultPage: "home",
+    spotifyClientId: "",
     autoSwitchRules: [
       {
-        id: 'spotify',
-        pattern: 'spotify|music',
-        page: 'spotify',
-        ledColor: '#1DB954',
+        id: "spotify",
+        pattern: "spotify|music",
+        page: "spotify",
+        ledColor: "#1DB954",
         enabled: true,
       },
       {
-        id: 'code-agents',
-        pattern: 'code|cursor|antigravity|windowsterminal|wt|iterm|terminal|warp|alacritty|powershell|cmd',
-        page: 'agents',
-        ledColor: '#8B5CF6',
+        id: "code-agents",
+        pattern:
+          "code|cursor|antigravity|windowsterminal|wt|iterm|terminal|warp|alacritty|powershell|cmd",
+        page: "agents",
+        ledColor: "#8B5CF6",
         enabled: true,
       },
       {
-        id: 'system-monitor',
-        pattern: 'taskmgr|perfmon|activity monitor|hwinfo|msi afterburner',
-        page: 'telemetry',
-        ledColor: '#06B6D4',
+        id: "system-monitor",
+        pattern: "taskmgr|perfmon|activity monitor|hwinfo|msi afterburner",
+        page: "telemetry",
+        ledColor: "#06B6D4",
         enabled: true,
       },
     ],
@@ -52,7 +58,7 @@ export class ConfigStore {
     const defaults = createDefaultConfig();
     try {
       if (fs.existsSync(CONFIG_PATH)) {
-        const raw = fs.readFileSync(CONFIG_PATH, 'utf8');
+        const raw = fs.readFileSync(CONFIG_PATH, "utf8");
         const parsed = JSON.parse(raw) as Partial<OpenLoupeConfig>;
         const pages =
           Array.isArray(parsed.pages) && parsed.pages.length > 0
@@ -66,7 +72,7 @@ export class ConfigStore {
         };
       }
     } catch (err) {
-      console.warn('[config] Failed to load config, using defaults:', err);
+      console.warn("[config] Failed to load config, using defaults:", err);
     }
     return defaults;
   }
@@ -76,9 +82,13 @@ export class ConfigStore {
       if (!fs.existsSync(CONFIG_DIR)) {
         fs.mkdirSync(CONFIG_DIR, { recursive: true });
       }
-      fs.writeFileSync(CONFIG_PATH, JSON.stringify(this.config, null, 2), 'utf8');
+      fs.writeFileSync(
+        CONFIG_PATH,
+        JSON.stringify(this.config, null, 2),
+        "utf8",
+      );
     } catch (err) {
-      console.warn('[config] Failed to save config:', err);
+      console.warn("[config] Failed to save config:", err);
     }
   }
 
@@ -89,7 +99,10 @@ export class ConfigStore {
   public update(patch: Partial<OpenLoupeConfig>): OpenLoupeConfig {
     this.config = { ...this.config, ...patch };
     if (patch.pages) {
-      this.config.pages = patch.pages.map((p) => ({ ...p, keys: padKeys15(p.keys || []) }));
+      this.config.pages = patch.pages.map((p) => ({
+        ...p,
+        keys: padKeys15(p.keys || []),
+      }));
     }
     this.save();
     return this.config;
@@ -99,7 +112,11 @@ export class ConfigStore {
     return this.config.pages.find((p) => p.id === pageId);
   }
 
-  public setKey(pageId: PageId, slot: number, keyConfig: KeySlotConfig): DeckPageConfig | null {
+  public setKey(
+    pageId: PageId,
+    slot: number,
+    keyConfig: KeySlotConfig,
+  ): DeckPageConfig | null {
     if (slot < 0 || slot > 14) return null;
     const page = this.getPage(pageId);
     if (!page) return null;
@@ -109,7 +126,11 @@ export class ConfigStore {
     return page;
   }
 
-  public swapKeys(pageId: PageId, fromSlot: number, toSlot: number): DeckPageConfig | null {
+  public swapKeys(
+    pageId: PageId,
+    fromSlot: number,
+    toSlot: number,
+  ): DeckPageConfig | null {
     if (fromSlot < 0 || fromSlot > 14 || toSlot < 0 || toSlot > 14) return null;
     const page = this.getPage(pageId);
     if (!page) return null;
@@ -125,7 +146,7 @@ export class ConfigStore {
     id: string;
     name: string;
     ledColor?: string;
-    dial2Mode?: 'brightness' | 'spotify-volume';
+    dial2Mode?: "brightness" | "spotify-volume";
     keys?: KeySlotConfig[];
   }): DeckPageConfig {
     const existing = this.getPage(input.id);
@@ -140,9 +161,18 @@ export class ConfigStore {
     const created: DeckPageConfig = {
       id: input.id,
       name: input.name,
-      ledColor: input.ledColor || '#8B5CF6',
-      dial2Mode: input.dial2Mode || 'brightness',
-      keys: padKeys15(input.keys || [{ kind: 'nav-page', label: 'Home', icon: 'home', params: { page: 'home' } }]),
+      ledColor: input.ledColor || "#8B5CF6",
+      dial2Mode: input.dial2Mode || "brightness",
+      keys: padKeys15(
+        input.keys || [
+          {
+            kind: "nav-page",
+            label: "Home",
+            icon: "home",
+            params: { page: "home" },
+          },
+        ],
+      ),
     };
     this.config.pages.push(created);
     this.save();
@@ -150,7 +180,7 @@ export class ConfigStore {
   }
 
   public removePage(pageId: PageId): boolean {
-    if (pageId === 'home') return false;
+    if (pageId === "home") return false;
     const before = this.config.pages.length;
     this.config.pages = this.config.pages.filter((p) => p.id !== pageId);
     if (this.config.pages.length !== before) {
